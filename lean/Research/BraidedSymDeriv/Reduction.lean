@@ -35,6 +35,8 @@ Contents:
   symmetry of the defect) fed with the symmetry that reducedness supplies;
 * `thm41_of_sq_zero_Ea`: the same with `Ea² = 0`, the form the finite witness of
   Remark 4.6 exhibits at all sixteen basis pairs;
+* `alpha_mul_eigen`, `alpha_D_eigen`: the grading is multiplicative
+  (`A_i A_j ⊆ A_{i+j}`) and preserved by `D` (`D(A_i) ⊆ A_i`);
 * `Ed_alpha_of_*`: the defect respects the `α`-grading `A = A₊ ⊕ A₋`, with the
   sign `(-1)^{i+j}` on the value at a pair of grades `i, j`;
 * `Ea_eq_zero_of_fixed_skew`: **the mixed pairs are free** — at a pair with one
@@ -84,6 +86,28 @@ theorem Ea_eq_lie (x y : A) :
     Ea D x y = D (x * y - y * x) - (D x * y - y * D x) - (x * D y - D y * x) := by
   simp only [Ea, Ed, map_sub]
   noncomm_ring
+
+/-- **The `α`-grading is multiplicative.**  If `α x = i x` and `α y = j y`
+with `i, j ∈ {1, -1}`, then `α (x * y) = (i * j) (x * y)`.  In the paper's
+notation `A_i A_j ⊆ A_{i+j}`, where the index `i + j` is the product `i * j`
+of the two signs.  Only multiplicativity of `α` enters. -/
+theorem alpha_mul_eigen (hα : ∀ x y : A, α (x * y) = α x * α y)
+    (x y i j : A) (hi : i = 1 ∨ i = -1) (hj : j = 1 ∨ j = -1)
+    (hx : α x = i * x) (hy : α y = j * y) :
+    α (x * y) = (i * j) * (x * y) := by
+  rw [hα, hx, hy]
+  rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;> noncomm_ring
+
+/-- **`D` preserves each `α`-eigenspace.**  If `Dα = αD` and `α x = i x` with
+`i ∈ {1, -1}`, then `α (D x) = i (D x)`.  In the paper's notation
+`D(A_i) ⊆ A_i`.  Additivity of `D` gives `D (i x) = i (D x)`. -/
+theorem alpha_D_eigen (hDα : ∀ x : A, D (α x) = α (D x))
+    (x i : A) (hi : i = 1 ∨ i = -1) (hx : α x = i * x) :
+    α (D x) = i * D x := by
+  rw [← hDα, hx]
+  rcases hi with rfl | rfl
+  · rw [one_mul, one_mul]
+  · rw [neg_one_mul, neg_one_mul, map_neg]
 
 /-- **The defect respects the `α`-grading.**  `E(A_i, A_j) ⊆ A_{i+j}`, and `α`
 acts on the value by `(-1)^{i+j}`.  First case: both arguments fixed. -/

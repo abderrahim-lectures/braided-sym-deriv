@@ -1,5 +1,5 @@
 % The change log, from the first release to the present one, is in README.md.
-% Version: v86 (2026-11-27) — Remark 3.3 carries the full two-case calculation
+% Version: v87 (2026-11-27) — the eigenvalue grading is shown and proved in Lean
 \documentclass[]{interact}
 \usepackage[utf8]{inputenc}
 
@@ -45,7 +45,7 @@
 \newcommand{\BSDer}{\mathrm{BSDer}}
 \newcommand{\ADer}{\mathrm{Der}_\alpha}
 
-\newcommand{\paperversion}{86}
+\newcommand{\paperversion}{87}
 
 \begin{document}
 \title{Braided-Symmetric Derivations of Algebras}
@@ -207,7 +207,8 @@ Most examples follow the result they illustrate. % claim-ok: factual claim about
 
 \section{Preliminaries and braided-symmetric derivations}\label{sec:sigma-derivations}
 
-This section fixes the notation, recalls the classical notions that the introduction only names, and states the definition of a braided-symmetric derivation together with its value for the four structure-free involutions.
+This section fixes the notation and states the definition of a braided-symmetric derivation.
+It also recalls the classical notions that the introduction only names, and gives the value of the definition for the four structure-free involutions.
 
 From here on, $A$ is a unital associative $K$-algebra.
 The commutator, the Jordan product, the words nilpotent and reduced, and the Leibniz defect keep the meanings given in the introduction. % claim-ok: factual claim about this paper
@@ -367,6 +368,7 @@ If $\alpha$ is an anti-automorphism, then $\alpha(y)\alpha(x) = \alpha(xy)$.
 
 The splitting of $A$ into the eigenspaces of $\alpha$ describes this product.
 Put $A_\pm = \{x \in A : \alpha(x) = \pm x\}$.
+Write $A_i$ for $A_+$ when $i = 1$ and for $A_-$ when $i = -1$, and read the index in $A_{i+j}$ as the product $ij$ of the two signs.
 We call the elements of $A_+$ \emph{symmetric} and the elements of $A_-$ \emph{skew}. % ours: standard algebraic definitions stated inline
 The two sets make sense without a hypothesis on $2$. % claim-ok: immediate from the definition of A_+ and A_-
 When $2$ is invertible, an involutive $\alpha$ splits $A = A_+ \oplus A_-$.
@@ -567,7 +569,9 @@ Write $E = E_D$.
 Since $A$ is commutative, $E$ is symmetric.
 So $E$ takes values in $A_-$ by Proposition~\ref{prop:defect}(i).
 
-Since $D$ commutes with $\alpha$, it maps each of $A_+$ and $A_-$ into itself; and since $\alpha$ is multiplicative, $A_iA_j \subseteq A_{i+j}$.
+Since $D$ commutes with $\alpha$, it maps each of $A_+$ and $A_-$ into itself.
+Since $\alpha$ is multiplicative, $A_iA_j \subseteq A_{i+j}$.
+Both computations are in Appendix~\ref{sec:calculations}.
 So if $x$ and $y$ lie in the same part, then $xy$, $D(x)y$ and $xD(y)$ all lie in $A_+$, and $E(x,y)$ lies in
 \[
 A_+ \cap A_- = 0.
@@ -777,7 +781,7 @@ So $E_{\mathrm{a}} = 0$ says that $D$ is a derivation for the commutator bracket
 Proposition~\ref{prop:defect}(i), applied at $(x,y)$ and at $(y,x)$, gives $\alpha(E_{\mathrm{a}}(x,y)) = E_{\mathrm{a}}(x,y)$.
 So $E_{\mathrm{a}}$ takes values in $A_+$.
 
-Since $\alpha$ is multiplicative and $D$ commutes with it, $E$ maps $A_i \times A_j$ into $A_{i+j}$.
+By the eigenvalue grading of Appendix~\ref{sec:calculations}, $E$ maps $A_i \times A_j$ into $A_{i+j}$.
 Since $E$ is additive in each argument and $A = A_+ + A_-$, three cases remain.
 
 If $x \in A_+$ and $y \in A_-$ then $E(x,y)$ and $E(y,x)$ lie in $A_-$, so $E_{\mathrm{a}}(x,y) \in A_+ \cap A_- = 0$.
@@ -841,9 +845,29 @@ D(xy) + D(yx) = D(x)y + xD(y) + D(y)x + yD(x),
 that is, $D(x \circ y) = D(x) \circ y + x \circ D(y)$.
 Conversely, setting $y = x$ in the $\circ$ condition gives $2D(x^2) = 2(D(x)x + xD(x))$, and the factor $2$ is cancelled when $2$ is invertible or $A$ is $2$-torsion-free.
 
+\paragraph{The eigenvalue grading.} % lean: alpha_mul_eigen, alpha_D_eigen
+Let $x \in A_i$ and $y \in A_j$.
+Then
+\[
+\alpha(xy) = \alpha(x)\alpha(y) = (ix)(jy) = ij\,xy,
+\]
+so $xy \in A_{ij}$.
+If $D$ commutes with $\alpha$, then
+\[
+\alpha(Dx) = D(\alpha x) = D(ix) = i\,Dx,
+\]
+so $Dx \in A_i$.
+Hence $xy$, $D(x)y$ and $xD(y)$ lie in $A_{ij}$.
+The set $A_{ij}$ is closed under subtraction, so
+\[
+E(x,y) = D(xy) - D(x)y - xD(y)
+\]
+also lies in $A_{ij}$.
+
 \paragraph{The parity cases of Theorem 4.1.} % lean: defect_same_parity, defect_mixed_parity
 Let $E = E_D$, and let $x, y$ lie in the same part $A_s$ with $s = \pm 1$.
-Then $\alpha(x) = sx$, $\alpha(y) = sy$, and $xy$, $D(x)y$ and $xD(y)$ lie in $A_+$.
+Then $\alpha(x) = sx$ and $\alpha(y) = sy$.
+By the eigenvalue grading above, $xy$, $D(x)y$ and $xD(y)$ lie in $A_+$.
 So $E(x,y) \in A_+$ and $E(y,x) \in A_+$.
 Proposition~\ref{prop:defect}(i) gives $E(x,y) + \alpha(E(y,x)) = 0$.
 Since $E(y,x) \in A_+$, $\alpha(E(y,x)) = E(y,x)$, so $2E(x,y) = 0$.
