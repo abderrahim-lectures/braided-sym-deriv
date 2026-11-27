@@ -403,7 +403,7 @@ theorem B₂_e3 : B₂ (e 3) = 2 • e 2 + e 3 := by funext k; fin_cases k <;> d
 
 theorem comb_e0 (a b : K) : (a • B₁ + b • B₂) (e 0) = 0 := by
   simp only [LinearMap.add_apply, LinearMap.smul_apply, B₁_e0, B₂_e0]
-  simp
+  rfl
 
 theorem comb_e1 (a b : K) : (a • B₁ + b • B₂) (e 1) = (2 * a + b) • e 1 := by
   simp only [LinearMap.add_apply, LinearMap.smul_apply, B₁_e1, B₂_e1]
@@ -608,7 +608,7 @@ theorem finrank_derα : Module.finrank K DerαSub = 2 := by
       · left; rfl
       · right; rfl
   rw [hset, finrank_span_eq_card linIndep_B]
-  simp
+  simp only [Fintype.card_fin]
 
 /-! ## The `BSDer^α` span: `dim BSDer^α = 3` -/
 
@@ -885,7 +885,7 @@ theorem finrank_bsderα : Module.finrank K BSDerαSub = 3 := by
       · exact Or.inr (Or.inl rfl)
       · exact Or.inr (Or.inr rfl)
   rw [hset, finrank_span_eq_card linIndep_bsder]
-  simp
+  simp only [Fintype.card_fin]
 
 /-! ## The witness `U₁`
 

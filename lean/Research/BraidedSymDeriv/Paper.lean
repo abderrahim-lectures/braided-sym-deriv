@@ -1,5 +1,5 @@
 /-
-# Results of "Braided-Symmetric Derivations of Algebras", v74
+# Results of "Braided-Symmetric Derivations of Algebras", v85
 
 This module formalizes the results of the paper that the earlier files left out,
 and it states them in the paper's own terms:
@@ -10,11 +10,11 @@ and it states them in the paper's own terms:
   paper, but **not** for Remark 2.4's classification of the involutions `σ`
   themselves, which the product forgets (over a commutative `A`, the distinct
   involutions `id` and `τ` induce the same product `2xy`): that classification
-  is formalized in `Remark24.lean`, in the `M₂(K)` matrix form of `V ⊗ V`;
+  is formalized in `Remark25.lean`, in the `M₂(K)` matrix form of `V ⊗ V`;
 * `BSDerP P D` is the braided-symmetric derivation condition for `P`;
 * the dictionary of Remark 2.4, all four structure-free cases, including the
   degenerate `-id` and the Lie-derivation case `-τ` (which the binary-map
-  encoding of `BraidedSymmetric.lean` cannot express);
+  encoding of `Basic.lean` cannot express);
 * the bridge between `P` and the twisted identity of Proposition 3.2;
 * Theorem 4.1 as an equivalence, and Corollary 3.5 both unconditionally
   (`corollary_3_5_unconditional`, using `Bresar1988.lean`, which proves
@@ -24,7 +24,7 @@ and it states them in the paper's own terms:
   Example 4.3, and a counterexample showing Corollary 3.5 needs semiprimeness.
 
 The ordinary, Jordan, Lie and inner derivations are aliases of the definitions
-in `BraidedSymmetric.lean`, which this module imports (earlier versions
+in `Basic.lean`, which this module imports (earlier versions
 re-declared them here because that file's root-namespace `LieDerivation`
 clashed with Mathlib and was unimportable; the clash is fixed).
 
@@ -35,23 +35,23 @@ import Mathlib.Algebra.Ring.Basic
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Tactic.NoncommRing
-import Research.BraidedSymDeriv.TwistedCommutative
-import Research.BraidedSymDeriv.BraidedSymmetric
+import Research.BraidedSymDeriv.Defect
+import Research.BraidedSymDeriv.Theorem41
+import Research.BraidedSymDeriv.Examples
+import Research.BraidedSymDeriv.Basic
 import Research.BraidedSymDeriv.Bresar1988
 
 namespace BSD
 
 open scoped Classical
+open BraidedSymDeriv
 
 variable {A : Type*} [Ring A]
 
 /-! ## The product and the derivation conditions -/
 
 /-- The paper's product `μ + μ ∘ σ`, at the level of the product: an alias of
-`BraidedSymDeriv.symmetrizedProduct` from `BraidedSymmetric.lean`.  (Earlier
-versions re-declared it here: the root-namespace `LieDerivation` of that file
-clashed with Mathlib and made the library unimportable, so this file could not
-import it.  The clash is fixed; the duplicate definitions are gone.) -/
+`BraidedSymDeriv.symmetrizedProduct` from `Basic.lean`. -/
 abbrev Symm (σ : A → A → A) (x y : A) : A :=
   BraidedSymDeriv.symmetrizedProduct σ x y
 
@@ -70,8 +70,8 @@ abbrev JDer (D : A →+ A) : Prop := BraidedSymDeriv.JordanDerivation D
 `BraidedSymDeriv.LieDerivation`. -/
 abbrev LieDer (D : A →+ A) : Prop := BraidedSymDeriv.LieDerivation D
 
-/-- `D` commutes with `α`. -/
-def Comm (D : A →+ A) (α : A → A) : Prop := ∀ x, D (α x) = α (D x)
+/-- `D` commutes with `α`: alias of `BraidedSymDeriv.Comm`. -/
+abbrev Comm (D : A →+ A) (α : A → A) : Prop := BraidedSymDeriv.Comm D α
 
 /-! ## Remark 2.4: the dictionary, all four structure-free cases -/
 
@@ -110,7 +110,7 @@ theorem bsderP_jordan_iff (D : A →+ A) :
 theorem bsderP_zero (D : A →+ A) : BSDerP (fun _ _ => 0) D := by
   intro x y
   show D 0 = (0 : A) + 0
-  simp
+  simp only [map_zero, add_zero]
 
 /-- The case `-τ`: the product is the commutator, so the class is `LieDer`. -/
 theorem bsderP_commutator_iff (D : A →+ A) :
@@ -118,10 +118,8 @@ theorem bsderP_commutator_iff (D : A →+ A) :
 
 /-! ## The bridge: `σ_α` and the twisted identity of Proposition 3.2 -/
 
-/-- The twisted identity of the paper, written with `α : A →+* A`. -/
-def TwistedAlpha (α : A →+* A) (D : A →+ A) : Prop :=
-  ∀ x y, D (x * y + α (y * x)) =
-    D x * y + α (y * D x) + (x * D y + α (D y * x))
+/-- The twisted identity of the paper: alias of `BraidedSymDeriv.TwistedAlpha`. -/
+abbrev TwistedAlpha (α : A →+* A) (D : A →+ A) : Prop := BraidedSymDeriv.TwistedAlpha α D
 
 /-- `Symm (fun _ y => α y)` is the twisted product `xy + α(y)α(x)`. -/
 theorem symm_alpha (α : A →+* A) (x y : A) :
@@ -162,9 +160,10 @@ theorem theorem_4_1 {A : Type*} [CommRing A] [IsReduced A]
   · intro h
     exact (der_twisted_iff_comm α D h).2 hDα
 
-/-- **Corollary 3.5**, conditional on Brešar's theorem (every Jordan derivation of
-a 2-torsion-free semiprime ring is a derivation): the Jordan maps of the twisted
-class are exactly the derivations commuting with `α`. -/
+/-- **Corollary 3.5**, conditional form: given Brešar's theorem as a hypothesis,
+the Jordan maps of the twisted class are exactly the derivations commuting with
+`α`. This is the step used by `corollary_3_5_unconditional`, which discharges the
+hypothesis from `Bresar1988.lean`. -/
 theorem corollary_3_5 (α : A ≃+* A) (_hαα : ∀ x, α (α x) = x) (D : A →+ A)
     (hDα : Comm D α) (hBresar : ∀ E : A →+ A, JDer E → Der E) :
     (TwistedAlpha α D ∧ JDer D) ↔ Der D := by
@@ -222,11 +221,12 @@ variable {A : Type*} [CommRing A]
 
 /-- The symmetric part of the defect, `E_s = ½(E(x,y) + E(y,x))`. -/
 def Es (D : A →+ A) (w : A) (x y : A) : A :=
-  w * (ncDefect D x y + ncDefect D y x)
+  w * (leibnizDefectHom D x y + leibnizDefectHom D y x)
 
-/-- The antisymmetric part of the defect, `E_a = ½(E(x,y) − E(y,x))`. -/
-def Ea (D : A →+ A) (w : A) (x y : A) : A :=
-  w * (ncDefect D x y - ncDefect D y x)
+/-- The antisymmetric part of the defect scaled by `w` (the paper's ½). The
+unscaled version is `Ea` in `Reduction.lean`. -/
+def EaScaled (D : A →+ A) (w : A) (x y : A) : A :=
+  w * (leibnizDefectHom D x y - leibnizDefectHom D y x)
 
 /-- `w = ½` is fixed by any ring automorphism: `α w = w`. -/
 theorem alpha_half (α : A ≃+* A) {w : A} (hw : 2 * w = 1) : α w = w := by
@@ -247,44 +247,44 @@ theorem refinement (α : A ≃+* A) (D : A →+ A) (hDα : Comm D α)
     {w : A} (hw : 2 * w = 1) :
     TwistedAlpha α D ↔
       (∀ x y, α (Es D w x y) = - Es D w x y) ∧
-      (∀ x y, α (Ea D w x y) = Ea D w x y) := by
+      (∀ x y, α (EaScaled D w x y) = EaScaled D w x y) := by
   have hαw : α w = w := alpha_half α hw
   have hw' : w * 2 = 1 := by rw [mul_comm]; exact hw
-  have hsum : ∀ x y, Es D w x y + Ea D w x y = ncDefect D x y := by
+  have hsum : ∀ x y, Es D w x y + EaScaled D w x y = leibnizDefectHom D x y := by
     intro x y
-    simp only [Es, Ea]
+    simp only [Es, EaScaled]
     rw [← mul_add]
-    have h2 : (ncDefect D x y + ncDefect D y x) + (ncDefect D x y - ncDefect D y x)
-        = 2 * ncDefect D x y := by ring
+    have h2 : (leibnizDefectHom D x y + leibnizDefectHom D y x) + (leibnizDefectHom D x y - leibnizDefectHom D y x)
+        = 2 * leibnizDefectHom D x y := by ring
     rw [h2, ← mul_assoc, hw', one_mul]
-  have hsub : ∀ x y, Es D w x y - Ea D w x y = ncDefect D y x := by
+  have hsub : ∀ x y, Es D w x y - EaScaled D w x y = leibnizDefectHom D y x := by
     intro x y
-    simp only [Es, Ea]
+    simp only [Es, EaScaled]
     rw [← mul_sub]
-    have h2 : (ncDefect D x y + ncDefect D y x) - (ncDefect D x y - ncDefect D y x)
-        = 2 * ncDefect D y x := by ring
+    have h2 : (leibnizDefectHom D x y + leibnizDefectHom D y x) - (leibnizDefectHom D x y - leibnizDefectHom D y x)
+        = 2 * leibnizDefectHom D y x := by ring
     rw [h2, ← mul_assoc, hw', one_mul]
-  have hsplit : ∀ x y, ncDefect D x y = Es D w x y + Ea D w x y :=
+  have hsplit : ∀ x y, leibnizDefectHom D x y = Es D w x y + EaScaled D w x y :=
     fun x y => (hsum x y).symm
-  have hsplit' : ∀ x y, ncDefect D y x = Es D w x y - Ea D w x y :=
+  have hsplit' : ∀ x y, leibnizDefectHom D y x = Es D w x y - EaScaled D w x y :=
     fun x y => (hsub x y).symm
   constructor
   · intro h
-    have hcond : ∀ x y, ncDefect D x y + α (ncDefect D y x) = 0 :=
+    have hcond : ∀ x y, leibnizDefectHom D x y + α (leibnizDefectHom D y x) = 0 :=
       (prop_defect_aut α D hDα).1 h
-    have key : ∀ x y, α (ncDefect D x y) = - ncDefect D y x := by
+    have key : ∀ x y, α (leibnizDefectHom D x y) = - leibnizDefectHom D y x := by
       intro x y
       have h' := hcond y x
       linear_combination h'
     constructor
     · intro x y
-      show α (w * (ncDefect D x y + ncDefect D y x))
-        = -(w * (ncDefect D x y + ncDefect D y x))
+      show α (w * (leibnizDefectHom D x y + leibnizDefectHom D y x))
+        = -(w * (leibnizDefectHom D x y + leibnizDefectHom D y x))
       rw [map_mul, map_add, key x y, key y x, hαw]
       ring
     · intro x y
-      show α (w * (ncDefect D x y - ncDefect D y x))
-        = w * (ncDefect D x y - ncDefect D y x)
+      show α (w * (leibnizDefectHom D x y - leibnizDefectHom D y x))
+        = w * (leibnizDefectHom D x y - leibnizDefectHom D y x)
       rw [map_mul, map_sub, key x y, key y x, hαw]
       ring
   · rintro ⟨hEs, hEa⟩
@@ -370,76 +370,3 @@ theorem innAlpha_eq (α : A ≃+* A) (hαα : ∀ x, α (α x) = x) :
 
 end BSD
 
-/-! ## Example 4.3: `F₂ × F₂` -/
-
-namespace BSD.Example43
-
-abbrev A : Type := Fin 2 → ZMod 2
-
-/-- The swap of the two factors. -/
-def α : A ≃+* A where
-  toFun v := fun i => v (Fin.rev i)
-  invFun := fun v => fun i => v (Fin.rev i)
-  left_inv v := by funext i; simp
-  right_inv v := by funext i; simp
-  map_mul' u v := by funext i; simp [Pi.mul_apply]
-  map_add' u v := by funext i; simp [Pi.add_apply]
-
-/-- `D(p) = D(q) = e = (1,1)`: the sum of the two coordinates, in each coordinate. -/
-def D : A →+ A where
-  toFun v := fun _ => v 0 + v 1
-  map_zero' := by funext i; simp
-  map_add' u v := by funext i; simp [Pi.add_apply, add_assoc, add_comm, add_left_comm]
-
-/-- `D` commutes with `α`. -/
-theorem comm : BSD.Comm D α := by
-  intro v
-  funext i
-  simp [D, α, add_comm]
-
-/-- `D` satisfies the twisted identity on all four pairs. -/
-theorem twisted : BSD.TwistedAlpha α D := by
-  unfold BSD.TwistedAlpha
-  decide
-
-/-- `D` is not a derivation. -/
-theorem not_der : ¬ BSD.Der D := by
-  intro h
-  have h1 := h (fun i => if i = 0 then 1 else 0) (fun i => if i = 0 then 1 else 0)
-  revert h1
-  decide
-
-end BSD.Example43
-
-
-/-! ## Example 2.3: the twisted product need not be associative or unital -/
-
-namespace BSD.Example23
-
-abbrev A : Type := Fin 2 → ZMod 5
-
-/-- The swap of the two factors. -/
-def α : A ≃+* A where
-  toFun v := fun i => v (Fin.rev i)
-  invFun v := fun i => v (Fin.rev i)
-  left_inv v := by funext i; simp
-  right_inv v := by funext i; simp
-  map_mul' u v := by funext i; simp [Pi.mul_apply]
-  map_add' u v := by funext i; simp [Pi.add_apply]
-
-/-- The twisted product `x·y = xy + α(xy)` of the commutative algebra. -/
-def P (x y : A) : A := x * y + α (x * y)
-
-def p : A := fun i => if i = 0 then 1 else 0
-def q : A := fun i => if i = 0 then 0 else 1
-
-/-- `(p·p)·q ≠ p·(p·q)`: the product is not associative. -/
-theorem not_assoc : P (P p p) q ≠ P p (P p q) := by
-  unfold P p q α
-  decide
-
-/-- No element is a left unit for `p`. -/
-theorem no_unit : ∀ u : A, P u p ≠ p := by
-  decide
-
-end BSD.Example23

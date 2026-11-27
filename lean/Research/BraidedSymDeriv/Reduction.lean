@@ -284,7 +284,7 @@ end Auto
 
 /-! ## The fixed part is free: Bresar's theorem on the fixed subring
 
-The paper's v67 paragraph says that `D` restricted to `A₊` is a Jordan derivation
+The paper's Remark 4.6 says that `D` restricted to `A₊` is a Jordan derivation
 of the reduced ring `A₊`, hence a derivation by Brešar's theorem, hence
 `E = 0` on `A₊ × A₊`.  This section makes that step machine-checked, so that the
 reduction `thm41_of_odd_odd` below needs only the odd-odd hypothesis.

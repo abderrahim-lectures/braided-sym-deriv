@@ -1,18 +1,32 @@
 # Braided-Symmetric Derivations of Algebras
 
 Author: Abderrahim Adrabi, Mohammed V University in Rabat.  
-Current version: **v84**.
+Current version: **v85**.  
+PDF: [`pdf/braided-sym-deriv-v85.pdf`](pdf/braided-sym-deriv-v85.pdf)
 
 ## The idea of the paper
 
-We study braided-symmetric derivations of an algebra over a field. These are maps that satisfy the Leibniz rule for the product symmetrized by an involution of A ⊗ A. The identity involution gives the ordinary derivations when 2 is invertible. The swap gives the Jordan derivations. The negative of the identity gives all linear endomorphisms, and the negative of the swap gives the Lie derivations. We then twist the swap by an involutive automorphism or anti-automorphism of A. The Leibniz defect of a map that commutes with decides when it is a twisted derivation. For a commutative reduced algebra with 2 invertible, the twisted maps are exactly the derivations that commute with . On semiprime algebras of characteristic different from 2 the Jordan maps among them are exactly those derivations. On the algebra F_3[]/(^3) the twisted derivations (those commuting with ) and the -derivations do not contain each other. Nilpotent elements show that reducedness is needed. Characteristic 2 shows that the invertibility of 2 is needed. A four-dimensional example shows that reducedness and commutativity cannot both be dropped.
+We study braided-symmetric derivations of an algebra over a field. These are maps that satisfy the Leibniz rule for the product symmetrized by an involution of A ⊗ A. The identity involution gives the ordinary derivations when 2 is invertible. The swap gives the Jordan derivations. The negative of the identity gives all linear endomorphisms, and the negative of the swap gives the Lie derivations. The Leibniz defect detects the Jordan derivations: a linear map is one exactly when its defect is antisymmetric. We then twist the swap by an involutive automorphism or anti-automorphism of A. The Leibniz defect of a map that commutes with decides when it is a twisted derivation. For a commutative reduced algebra with 2 invertible, the twisted maps are exactly the derivations that commute with . On semiprime algebras of characteristic different from 2 the Jordan maps among them are exactly those derivations. On the algebra F_3[]/(^3) the twisted derivations (those commuting with ) and the -derivations do not contain each other. Nilpotent elements show that reducedness is needed. Characteristic 2 shows that the invertibility of 2 is needed. A four-dimensional example shows that reducedness and commutativity cannot both be dropped.
 
-### Contents
+## Contents
 
-1. Introduction
-2. Preliminaries and braided-symmetric derivations
-3. Twisted involutions and the Leibniz defect
-4. Reduced commutative algebras and twisted derivations
+5. Introduction
+6. Preliminaries and braided-symmetric derivations
+7. Twisted involutions and the Leibniz defect
+8. Reduced commutative algebras and twisted derivations
+
+## Citing this book
+
+```bibtex
+@book{AdrabiEncyclopaediaDerivations,
+  author    = {Adrabi, Abderrahim},
+  title     = {Braided-Symmetric Derivations of Algebras},
+  publisher = {GitHub},
+  year      = {2026},
+  version   = {v85},
+  url       = {https://github.com/abderrahim-lectures/braided-sym-deriv}
+}
+```
 
 ## Repository layout
 
@@ -28,6 +42,7 @@ Build the paper with `cd paper && latexmk -pdf braided-sym-deriv.tex`. Build the
 
 One entry per released version, newest first. Each version is also a tag of this repository.
 
+- **v85** (2026-11-27): refactor of the paper and of the Lean package. The prose sentence on the Jordan defect becomes Remark `rem:jordan-defect` with its calculation, and the abstract states it; the Lean proof is `jordan_iff_defect_sum` in `Defect.lean`.
 - **v84** (2026-11-13): the preliminaries are rewritten and the repeated facts are removed. Section 2 now opens from the settled notation and recalls only what the introduction named without stating, namely the second form of the Jordan condition and the characteristics in which the two forms agree.
 - **v83** (2026-11-07): every notion is defined before its first use (body-style rule 28). Nine notions were used in the introduction before their definitions: the commutator and the Jordan product (defined at line 183, used at 97), nilpotent and reduced (185, used at 157), automorphism, anti-automorphism and involutive (325-329, used at 143-149), the Leibniz defect (373, used at 152) and the alpha-derivation (215, used at 150).
 - **v82** (2026-11-04): the repairs of the 16-perspective review of v81. Two passages nothing in the paper uses are removed (the HH^n(A,A) notation and the twisted-outer-derivations quotient of Remark 3.3), and prose is corrected at eleven of the review's findings: Pierce1982 locator `§§3.5, 4.4 and 10.7` at the vacuity counterexample; "no class to the dictionary" in char 2 now gives the scale argument;

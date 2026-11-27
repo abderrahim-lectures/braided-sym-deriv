@@ -1,7 +1,7 @@
 /-
 # The Hilbert quaternions: the `α = id` case of Remark 4.6's open question
 
-Remark 4.6 of the paper (v64) says that a witness against commutativity in
+Remark 4.6 of the paper (v85) says that a witness against commutativity in
 Theorem 4.1 must be a reduced non-commutative algebra, and that a
 finite-dimensional one over a finite field cannot exist; it names the
 quaternions `ℍ` over `ℝ` as the first candidate and observes that there

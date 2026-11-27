@@ -1,25 +1,26 @@
 /-
-# v73 findings F1 and F2, formalized
+# The quaternion computations of Remark 4.6
 
-**F1.**  Remark 4.6 prints the dimension statements at the quaternions as
-`dim BSDer_{σ_α}(ℍ)^α = dim Der(ℍ)^α = 1` and `dim BSDer_{σ_α}(ℍ) = 1 < 3 = dim Der(ℍ)`.
-Those values hold for the conjugations by pure imaginary units, not for
-`α = id`, where all three dimensions are `3` (Theorem 3.4); v73 says so in the
-text.  This file proves the conjugation case for the model conjugation, the one
-by `i`:  with `α x = -(i x i)` and `x·y = xy + α(y)α(x)`, a linear `D` that
-commutes with `α` and satisfies the twisted Leibniz rule is a scalar multiple of
-the inner derivation `ad_i(x) = i x - x i`, and `ad_i` itself is such a `D` and
-is nonzero (`class_is_line`, `adI_ne_zero`).  So the class is exactly the line
-spanned by `ad_i`, which is the printed dimension `1`.  The passage to a general
-pure imaginary unit `q'` is the conjugacy identity below: for any `q'` with
-`q' * q' = -1` the element `u = 1 - q' i` satisfies `u * i = q' * u`, so `q'` is
-conjugate to `i` by `u`, and conjugation transports the class.
+Remark 4.6 states `dim BSDer_{σ_α}(ℍ)^α = 1` and
+`dim BSDer_{σ_α}(ℍ) = 1 < 3 = dim Der(ℍ)` for a conjugation by a pure imaginary
+quaternion. This file proves the class statement on which the first dimension
+rests: for the model conjugation by `i`, with `α x = -(i x i)` and
+`x·y = xy + α(y)α(x)`, a linear `D` that commutes with `α` and satisfies the
+twisted Leibniz rule is a scalar multiple of the inner derivation
+`ad_i(x) = i x - x i`, and `ad_i` itself is such a `D` and is nonzero
+(`class_is_line`, `adI_ne_zero`). So the twisted class is exactly the line
+spanned by `ad_i`. The dimension `dim Der(ℍ) = 3` is proved separately in
+`QuaternionDim.lean` (`finrank_der`).
+
+For a general pure imaginary unit `q'`, the file proves the conjugacy identity
+`(1 - q' i) * i = q' * (1 - q' i)` (`conj_conjugacy`); the passage from this
+identity to the class at `q'` is not formalized here.
 
 **F2.**  The paper defines `reduced` for commutative algebras and then uses it
-for algebras that are not commutative (Remark 4.6).  v73 defines it for any
-algebra.  The mathematical content of the widening is `reduced_imp_semiprime`
-below: a reduced ring, commutative or not, is semiprime in Bresar's sense —
-which is the implication the proof of Remark 4.6's reduction uses.
+for algebras that are not commutative (Remark 4.6). The mathematical content of
+the widening is `reduced_imp_semiprime` below: a reduced ring, commutative or
+not, is semiprime in Bresar's sense — which is the implication the proof of
+Remark 4.6's reduction uses.
 
 Nothing here uses `sorry` or `native_decide`.
 -/
@@ -89,35 +90,6 @@ theorem prod_qi_qk : prod qi qk = -(qj + qj) := by simp [prod]
 variable (D : H →ₗ[ℝ] H)
 variable (hDα : ∀ x, D (conjI x) = conjI (D x))
 variable (hD : ∀ x y, D (prod x y) = prod (D x) y + prod x (D y))
-
--- conjI fixes a = D 1 and b = D qi
-include hDα in
-theorem fix_one : conjI (D 1) = D 1 := by rw [← hDα, conjI_one]
-include hDα in
-theorem fix_qi : conjI (D qi) = D qi := by rw [← hDα, conjI_qi]
-include hDα in
-theorem skew_qj : conjI (D qj) = -(D qj) := by rw [← hDα, conjI_qj, map_neg]
-include hDα in
-theorem skew_qk : conjI (D qk) = -(D qk) := by rw [← hDα, conjI_qk, map_neg]
-
-include hD in
-theorem a_zero : D 1 = 0 := by
-  have h := hD 1 1
-  rw [prod_one_left, prod_one_right] at h
-  simp only [prod, conjI_one] at h
-  -- h : D (1 + 1) = (D 1 + conjI (D 1)) + (D 1 + conjI (D 1))
-  rw [map_add] at h
-  have key : conjI (D 1) + conjI (D 1) = 0 := by
-    have h' := congrArg (fun z => z - (D 1 + D 1)) h
-    have : (0:H) = conjI (D 1) + conjI (D 1) := by
-      simpa [sub_eq_add_neg, add_assoc, add_left_comm, add_comm] using h'
-    exact this.symm
-  have hz : conjI (D 1) = 0 := by
-    have h2 : (2:ℝ) • conjI (D 1) = 0 := by rw [two_smul ℝ]; exact key
-    simpa using h2
-  have hinv : D 1 = conjI (conjI (D 1)) := (conjI_invol (D 1)).symm
-  rw [hinv, hz]
-  simp [conjI]
 
 
 

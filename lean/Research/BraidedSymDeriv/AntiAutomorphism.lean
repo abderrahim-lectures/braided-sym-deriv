@@ -1,19 +1,17 @@
 /-
-# The anti-automorphism halves of Remark 3.3 and Corollary 3.5
+# The anti-automorphism halves of Proposition 3.2, Remark 3.3 and Corollary 3.5
 
-The paper states the first part of Remark 3.3 (l. 415) and Corollary 3.5
-(l. 441) for an involutive automorphism **or anti-automorphism** α.  The
-repository's `BSD.der_twisted_iff_comm` and `BSD.corollary_3_5` (in
-`Paper.lean`, on `TwistedCommutative.lean`) take `α : A ≃+* A`, an
-automorphism; this file carries the anti-automorphism halves, which were
-absent from the development until the v63 review.
+The paper states Proposition 3.2, Remark 3.3 and Corollary 3.5 for an
+involutive automorphism **or anti-automorphism** α. The main development
+(`Paper.lean`, `Defect.lean`) takes `α : A ≃+* A`, an automorphism; this file
+carries the anti-automorphism halves.
 
 For an anti-automorphism the σ_α-symmetrized product is
 `xy + α(y)α(x) = xy + α(xy)`, so the transported identity is `TwistedAlphaAnti`
-below.  Everything is stated for an `α` that is an additive bijection with
+below. Everything is stated for an `α` that is an additive bijection with
 `α (x * y) = α y * α x` and `α 1 = 1` — an involutive anti-automorphism in the
-paper's sense (Remark 3.1, Herstein 1976 §1.2) is such a map with
-`α (α x) = x`, which the statements do not need.
+paper's sense (Herstein 1976 §1.2) is such a map with `α (α x) = x`, which the
+statements do not need.
 
 No `sorry`, no `native_decide`; the proofs rest only on
 `propext, Classical.choice, Quot.sound`.
@@ -24,9 +22,9 @@ namespace AntiAutomorphism
 
 variable {R : Type*} [Ring R]
 
-/-- The `σ_α`-identity of the paper for an anti-automorphism `α`. -/
-def TwistedAlphaAnti (α : R → R) (D : R →+ R) : Prop :=
-  ∀ x y, D (x * y + α y * α x) = D x * y + α y * α (D x) + (x * D y + α (D y) * α x)
+/-- The `σ_α`-identity of the paper for an anti-automorphism `α`: alias of
+`BraidedSymDeriv.TwistedAlphaAnti`. -/
+abbrev TwistedAlphaAnti (α : R → R) (D : R →+ R) : Prop := BraidedSymDeriv.TwistedAlphaAnti α D
 
 /-- **Remark 3.3, first part, anti-automorphism case**: a derivation satisfies the
 `σ_α`-identity exactly when it commutes with `α`. -/

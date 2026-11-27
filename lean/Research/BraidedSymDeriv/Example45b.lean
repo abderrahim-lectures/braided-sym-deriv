@@ -17,7 +17,7 @@ computation, and the two characteristic regimes are the hypotheses
 `(2 : K) ≠ 0` respectively `(2 : K) = 0`.
 
 This closes the last numbered result of the paper with no Lean counterpart
-(`RESULTS.md`).
+().
 -/
 import Mathlib
 
@@ -361,7 +361,7 @@ theorem bsderα_apply (h2 : (2 : K) ≠ 0) {D : A K →ₗ[K] A K} (hD : BSDerα
     rw [htw, tw_eq, tw_eq] at h
     have hL : D ((2 : K), 0) = (2 * (D (1, 0)).1, 2 * (D (1, 0)).2) := by
       rw [apply_coord D ((2 : K), (0 : K))]
-      simp
+      ring
     have h1 := congrArg Prod.fst h
     rw [hL] at h1
     simp only [Prod.fst_add] at h1
@@ -441,16 +441,16 @@ theorem aderSub_eq_span (h2 : (2 : K) ≠ 0) :
 /-- `dim BSDer_{σ_α}(A)^α = 1` in characteristic different from two. -/
 theorem finrank_bsderαSub (h2 : (2 : K) ≠ 0) : Module.finrank K (BSDerαSub K) = 1 := by
   rw [bsderαSub_eq_span h2, singleton_eq_range K, finrank_span_eq_card (linIndep_Dε K)]
-  simp
+  rfl
 
 /-- `dim Der_α(A) = dim Der(A) = 1` in characteristic different from two. -/
 theorem finrank_derSub (h2 : (2 : K) ≠ 0) : Module.finrank K (DerSub K) = 1 := by
   rw [derSub_eq_span h2, singleton_eq_range K, finrank_span_eq_card (linIndep_Dε K)]
-  simp
+  rfl
 
 theorem finrank_aderSub (h2 : (2 : K) ≠ 0) : Module.finrank K (ADerSub K) = 1 := by
   rw [aderSub_eq_span h2, singleton_eq_range K, finrank_span_eq_card (linIndep_Dε K)]
-  simp
+  rfl
 
 /-! ## Characteristic two: the twisted class is everything, the derivations are
 two-dimensional -/
@@ -516,11 +516,11 @@ theorem pair_eq_range (K : Type*) [Field K] : ({E₁ K, Dε K} : Set (A K →ₗ
 /-- `dim Der_α(A) = dim Der(A) = 2` in characteristic two. -/
 theorem finrank_derSub_of_char_two (h2 : (2 : K) = 0) : Module.finrank K (DerSub K) = 2 := by
   rw [derSub_eq_span_of_char_two h2, pair_eq_range K, finrank_span_eq_card (linIndep_E₁_Dε K)]
-  simp
+  rfl
 
 theorem finrank_aderSub_of_char_two (h2 : (2 : K) = 0) : Module.finrank K (ADerSub K) = 2 := by
   rw [aderSub_eq_span_of_char_two h2, pair_eq_range K, finrank_span_eq_card (linIndep_E₁_Dε K)]
-  simp
+  rfl
 
 /-- `BSDer_{σ_α}(A)` is all of `End_K(A)` in characteristic two, hence
 four-dimensional. -/
@@ -529,7 +529,7 @@ theorem finrank_bsderSub_of_char_two (h2 : (2 : K) = 0) :
   rw [bsderSub_eq_top h2, finrank_top, Module.finrank_linearMap K K (A K) (A K)]
   have hA : Module.finrank K (A K) = 2 := by
     rw [Module.finrank_prod]
-    simp
+    simp only [Module.finrank_self]
   rw [hA]
 
 /-! ## `Der_α(A) = Der(A)` in every characteristic -/

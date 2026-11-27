@@ -1,5 +1,5 @@
 % The change log, from the first release to the present one, is in README.md.
-% Version: v84 (2026-11-13) — preliminaries rewritten, duplicated facts removed
+% Version: v85 (2026-11-27) — the Jordan-defect equivalence is a proposition; Lean package refactored
 \documentclass[]{interact}
 \usepackage[utf8]{inputenc}
 
@@ -45,7 +45,7 @@
 \newcommand{\BSDer}{\mathrm{BSDer}}
 \newcommand{\ADer}{\mathrm{Der}_\alpha}
 
-\newcommand{\paperversion}{84}
+\newcommand{\paperversion}{85}
 
 \begin{document}
 \title{Braided-Symmetric Derivations of Algebras}
@@ -55,7 +55,13 @@
 \affil{\textsuperscript{a}Faculty of Sciences, Mohammed V University in Rabat, Morocco;\\ \textsuperscript{b}Faculty of Educational Sciences, Mohammed V University in Rabat, Morocco}
 }
 
-\history{Preprint version \paperversion, compiled \today}
+% The compile date is pinned to the release date, not \today: with \today a
+% rebuild of the same version on a later day silently produces a different PDF
+% under the same version number, so the released asset and the local build stop
+% matching (found 2026-11-14: rebuilding v84 gave "compiled 2026/11/14" against
+% the release's 2026/11/13). Bump this date with the version.
+\newcommand{\releaseDate}{2026/11/27}
+\history{Preprint version \paperversion, compiled \releaseDate}
 
 \maketitle
 
@@ -65,6 +71,7 @@ These are maps that satisfy the Leibniz rule for the product symmetrized by an i
 The identity involution gives the ordinary derivations when $2$ is invertible.
 The swap gives the Jordan derivations.
 The negative of the identity gives all linear endomorphisms, and the negative of the swap gives the Lie derivations.
+The Leibniz defect detects the Jordan derivations: a linear map is one exactly when its defect is antisymmetric.
 We then twist the swap by an involutive automorphism or anti-automorphism $\alpha$ of $A$.
 The Leibniz defect of a map that commutes with $\alpha$ decides when it is a twisted derivation.
 For a commutative reduced algebra with $2$ invertible, the twisted maps are exactly the derivations that commute with $\alpha$.
@@ -169,6 +176,8 @@ E_D(x,y) = D(xy) - D(x)y - xD(y).
 \end{definition}
 The name is ours, and the map is classical: \citet[\S2]{Cusack1975} writes it $d(a,b) = D(ab) - aDb - (Da)b$ and studies Jordan derivations through it.
 
+Before the twist, the same defect reads the Jordan condition: a linear map is a Jordan derivation exactly when $E_D(x,y) + E_D(y,x) = 0$ for all $x, y$ (Remark~\ref{rem:jordan-defect}).
+
 Proposition~\ref{prop:defect} describes the twisted derivations through this defect.
 
 Corollary~\ref{cor:twisted-semiprime} shows that, on $2$-torsion-free semiprime algebras, the Jordan maps among the twisted derivations are the derivations commuting with $\alpha$.
@@ -212,7 +221,7 @@ We write $\Der(A)$ for the space of these maps, and $\Inn(A)$ for the space of t
 
 The Jordan condition has a second form, which the proof of Corollary~\ref{cor:twisted-semiprime} uses.
 \citet[p.~1104]{Herstein1957} records that in rings of characteristic different from $2$ the condition $D(x \circ y) = D(x) \circ y + x \circ D(y)$ is equivalent to the square identity $D(x^2) = D(x)x + xD(x)$.
-The two conditions agree in every characteristic. % claim-ok: a proof step (the linearization below)
+The square identity implies the $\circ$ condition in every characteristic, by the linearization below. % claim-ok: replacing x by x+y in the square identity gives the circ condition
 Replacing $x$ by $x + y$ in the square identity and expanding gives the $\circ$ condition.
 Setting $y = x$ in the $\circ$ condition gives $2D(x^2) = 2(D(x)x + xD(x))$, so the two differ only by the factor $2$.
 They agree when $2$ is invertible in $K$, and also when $A$ is $2$-torsion-free, where the factor can be cancelled. % claim-ok: a proof step (cancelling 2 in torsion-free A)
@@ -385,7 +394,24 @@ aE_D(b,c) - E_D(ab,c) + E_D(a,bc) - E_D(a,b)c = 0.
 This says that $E_D$ is a cocycle of the Hochschild complex: read the identity above as $\delta E_D = 0$ in the complex recalled in this paragraph. % claim-ok: the identity is delta E_D = 0, computed from the coboundary formula above
 
 The defect also describes the other classes of Section~\ref{sec:sigma-derivations}.
-Expanding $D(x \circ y)$ shows that $D$ is a Jordan derivation exactly when $E_D(x,y) + E_D(y,x) = 0$ for all $x, y$.
+Remark~\ref{rem:jordan-defect} reads the Jordan condition through it.
+
+\begin{remark}\label{rem:jordan-defect}
+Let $A$ be a unital associative $K$-algebra and let $D \colon A \to A$ be a linear map.
+Then $D$ is a Jordan derivation if and only if $E_D(x,y) + E_D(y,x) = 0$ for all $x, y \in A$.
+Indeed, for all $x, y \in A$,
+\[
+\begin{aligned}
+D(x \circ y) - D(x) \circ y - x \circ D(y)
+&= D(xy) + D(yx) \\
+&\quad - \bigl(D(x)y + yD(x) + xD(y) + D(y)x\bigr)\\
+&= E_D(x,y) + E_D(y,x),
+\end{aligned}
+\]
+and the left side vanishes for every pair exactly when the right side does.
+\end{remark}
+
+The same defect reads the twisted class, and the next proposition gives the two identities that do it.
 
 \begin{proposition}\label{prop:defect}
 Let $A$ be a unital associative $K$-algebra, let $\alpha$ be an involutive automorphism or anti-automorphism of $A$, and let $D \colon A \to A$ be a linear map with $D\alpha = \alpha D$.
@@ -402,30 +428,40 @@ By Remark~\ref{rem:sigma-derivation-classification}, $D \in \BSDer_{\sigma_\alph
 We compute the difference of the two sides in each case.
 
 For (i), the product~\eqref{eq:twisted-product} is $x \cdot_{\sigma_\alpha} y = xy + \alpha(yx)$.
-Since $D\alpha = \alpha D$, the left side is $D(xy) + \alpha(D(yx))$.
-The right side is $D(x)y + \alpha(yD(x)) + xD(y) + \alpha(D(y)x)$.
-We group the terms without $\alpha$ and the terms with $\alpha$.
-The first group gives $D(xy) - D(x)y - xD(y) = E(x,y)$.
-Since $\alpha$ is linear, the second group gives $\alpha\bigl(D(yx) - D(y)x - yD(x)\bigr) = \alpha(E(y,x))$.
-So the left side minus the right side is $E(x,y) + \alpha(E(y,x))$, which proves (i).
+Since $D\alpha = \alpha D$, the left side is $D(xy) + \alpha(D(yx))$, and the right side is $D(x)y + \alpha(yD(x)) + xD(y) + \alpha(D(y)x)$.
+Subtracting the right side from the left side and grouping the terms with and without $\alpha$ gives
+\[
+\begin{aligned}
+& D(xy) + \alpha(D(yx))
+  - \bigl(D(x)y + \alpha(yD(x)) + xD(y) + \alpha(D(y)x)\bigr)\\
+&= \bigl(D(xy) - D(x)y - xD(y)\bigr)
+  + \alpha\bigl(D(yx) - D(y)x - yD(x)\bigr)\\
+&= E(x,y) + \alpha(E(y,x)).
+\end{aligned}
+\]
+Since $\alpha$ is linear, the difference vanishes for all pairs exactly when $E(x,y) + \alpha(E(y,x)) = 0$, which proves (i).
 
-The proof of (ii) follows the same steps as the proof of (i).
-Here the product~\eqref{eq:twisted-product} is $x \cdot_{\sigma_\alpha} y = xy + \alpha(xy)$.
-Since $D\alpha = \alpha D$, the left side is
-\[
-D(xy) + \alpha(D(xy)),
-\]
-and the right side is
-\[
-D(x)y + \alpha(D(x)y) + xD(y) + \alpha(xD(y)).
-\]
-The same grouping gives the difference
-\[
-E(x,y) + \alpha(E(x,y)),
-\]
-which proves (ii).
+For (ii) the same calculation applies with $\alpha(xy)$ in place of $\alpha(yx)$.
+The left side is $D(xy) + \alpha(D(xy))$ and the right side is $D(x)y + \alpha(D(x)y) + xD(y) + \alpha(xD(y))$.
+Subtracting and grouping gives $E(x,y) + \alpha(E(x,y))$, so the difference vanishes for all pairs exactly when $E(x,y) + \alpha(E(x,y)) = 0$, which proves (ii).
 
 If $D$ is a derivation, then $E = 0$, and both conditions hold.
+
+We now read the two conditions; the second needs no hypothesis, and for the first we assume that $2$ is invertible.
+
+In case (ii), the equation $E_D + \alpha(E_D) = 0$ says $\alpha(E_D) = -E_D$.
+So $E_D$ takes values in $A_-$, the skew elements of $\alpha$.
+In case (i), we write $E_D = E_{\mathrm{s}} + E_{\mathrm{a}}$.
+Here $E_{\mathrm{s}}(x,y) = \tfrac12(E_D(x,y) + E_D(y,x))$ is symmetric.
+And $E_{\mathrm{a}}(x,y) = \tfrac12(E_D(x,y) - E_D(y,x))$ is antisymmetric.
+
+We swap $x$ and $y$ in the condition of (i).
+Then we take the sum and the difference of the two equations.
+So the condition holds exactly when $E_{\mathrm{s}}$ takes values in $A_-$ and $E_{\mathrm{a}}$ takes values in $A_+$.
+Now let $\alpha = \mathrm{id}$.
+Then $A_- = 0$ and $A_+ = A$, so the condition says $E_{\mathrm{s}} = 0$.
+This is the Jordan condition, so Proposition~\ref{prop:defect}(i) recovers the swap case of Remark~\ref{rem:sigma-derivation-classification}.
+
 \end{proof}
 
 Without the hypothesis $D\alpha = \alpha D$ the same computation gives the residual identities
@@ -442,20 +478,6 @@ Since the products $yx$, and likewise $xy$, span a unital $A$, $D$ lies in the c
 
 The computation of the two residual identities uses neither the unit of $A$ nor the involutivity of $\alpha$. Being involutive is what makes $\sigma_\alpha$ an involution, and it is also what makes the splitting $A = A_+ \oplus A_-$ above work. The unit of $A$ is used in the span argument of the preceding sentence. % claim-ok: verified by the computation just above
 
-We now read the two conditions; the second needs no hypothesis, and for the first we assume that $2$ is invertible.
-
-In case (ii), the equation $E_D + \alpha(E_D) = 0$ says $\alpha(E_D) = -E_D$.
-So $E_D$ takes values in $A_-$, the skew elements of $\alpha$.
-In case (i), we write $E_D = E_{\mathrm{s}} + E_{\mathrm{a}}$.
-Here $E_{\mathrm{s}}(x,y) = \tfrac12(E_D(x,y) + E_D(y,x))$ is symmetric.
-And $E_{\mathrm{a}}(x,y) = \tfrac12(E_D(x,y) - E_D(y,x))$ is antisymmetric.
-
-We swap $x$ and $y$ in the condition of (i).
-Then we take the sum and the difference of the two equations.
-So the condition holds exactly when $E_{\mathrm{s}}$ takes values in $A_-$ and $E_{\mathrm{a}}$ takes values in $A_+$.
-Now let $\alpha = \mathrm{id}$.
-Then $A_- = 0$ and $A_+ = A$, so the condition says $E_{\mathrm{s}} = 0$.
-This is the Jordan condition, so Proposition~\ref{prop:defect}(i) recovers the swap case of Remark~\ref{rem:sigma-derivation-classification}.
 
 \begin{remark}\label{rem:inner-twisted}
 Let $\alpha$ be an involutive automorphism or anti-automorphism of $A$, and let $D \in \Der(A)$.
@@ -648,7 +670,11 @@ It is a derivation, since $d(1) = 0$, $d(\varepsilon) = \varepsilon$, $d(\vareps
 So $E_d = 0$, and $d \in \BSDer_{\sigma_\alpha}(A)^\alpha$.
 On the other hand,
 \[
-d(\varepsilon^2) - d(\varepsilon)\alpha(\varepsilon) - \alpha(\varepsilon)d(\varepsilon) = 2\varepsilon^2 + 2\varepsilon^2 = \varepsilon^2 \neq 0.
+\begin{aligned}
+d(\varepsilon^2) - d(\varepsilon)\alpha(\varepsilon) - \alpha(\varepsilon)d(\varepsilon)
+&= 2\varepsilon^2 + 2\varepsilon^2\\
+&= \varepsilon^2 \neq 0.
+\end{aligned}
 \]
 Hence $d \notin \ADer(A)$.
 \end{proof}

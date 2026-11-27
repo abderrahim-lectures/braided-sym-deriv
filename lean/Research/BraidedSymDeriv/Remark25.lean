@@ -1,7 +1,7 @@
 /-
-# The classification of Remark 2.4 — v63, lines 269–271
+# The classification of Remark 2.5
 
-The v63 sentences of Remark 2.4 that the binary-product encoding cannot state:
+The sentences of Remark 2.5 that the binary-product encoding cannot state:
 the involutions of `A ⊗ A` given by natural transformations of the functor
 `V ↦ V ⊗ V` on `K`-vector spaces (natural for all `K`-linear maps) are exactly
 `id`, `-id`, `τ`, `-τ` in characteristic different from 2, and exactly the
@@ -40,6 +40,8 @@ set_option linter.unnecessarySeqFocus false
 
 open Matrix
 
+namespace Remark25
+
 /-- `entry_simp` closes entrywise identities between explicit `2 x 2` matrices with
 symbolic entries; it is the workhorse of the matrix computations below. -/
 macro "entry_simp" : tactic =>
@@ -49,8 +51,6 @@ macro "entry_simp" : tactic =>
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one,
       Matrix.zero_apply, Fin.zero_eta, Fin.mk_one, Fin.succ_zero_eq_one,
       smul_eq_mul, mul_one, one_mul, mul_zero, zero_mul, smul_zero, add_zero, zero_add]))
-
-namespace Remark24
 
 variable {K : Type*} [Field K]
 
@@ -257,7 +257,7 @@ theorem reflection_sq (P : Matrix (Fin 2) (Fin 2) K →ₗ[K] Matrix (Fin 2) (Fi
   rw [refl_apply, refl_apply, map_sub, map_smul]
   module
 
-/-- the idempotent/reflection correspondence of Remark 2.4 when 2 is invertible:
+/-- the idempotent/reflection correspondence of Remark 2.5 when 2 is invertible:
 `P^2 = P` iff `(id - 2P)^2 = id`, with `P = (1/2)(id - sigma)` as inverse. -/
 theorem idempotent_reflection
     (P : Matrix (Fin 2) (Fin 2) K →ₗ[K] Matrix (Fin 2) (Fin 2) K) (h2 : (2 : K) ≠ 0) :
@@ -296,4 +296,40 @@ theorem char_two_reflection_trivial
   simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.zero_apply, LinearMap.id_apply, h2,
     zero_smul, sub_zero]
 
-end Remark24
+/-- The last paragraph of Remark 2.5: for an invertible `T`, the map
+`M ↦ T Mᵀ (T⁻¹)ᵀ` is an involution of `M₂(K)`. -/
+theorem conj_transpose_involution (T : Matrix (Fin 2) (Fin 2) K) [Invertible T]
+    (M : Matrix (Fin 2) (Fin 2) K) :
+    T * (T * Mᵀ * (T⁻¹)ᵀ)ᵀ * (T⁻¹)ᵀ = M := by
+  haveI : Invertible Tᵀ := Matrix.invertibleTranspose T
+  rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
+    Matrix.transpose_nonsing_inv]
+  rw [Matrix.transpose_transpose]
+  rw [← Matrix.mul_assoc T T⁻¹]
+  rw [Matrix.mul_inv_of_invertible, Matrix.one_mul]
+  rw [Matrix.mul_assoc, Matrix.mul_inv_of_invertible, Matrix.mul_one]
+
+/-- The idempotent of Remark 2.5 built from the multiplication:
+in coordinates `1, ε`, the map `a ⊗ b ↦ ab ⊗ 1` sends
+`!![m00, m01; m10, m11]` to `!![m00, 0; m01 + m10, 0]`. -/
+def mulIdem (M : Matrix (Fin 2) (Fin 2) K) : Matrix (Fin 2) (Fin 2) K :=
+  !![M 0 0, 0; M 1 0 + M 0 1, 0]
+
+theorem mulIdem_idempotent (M : Matrix (Fin 2) (Fin 2) K) :
+    mulIdem (mulIdem M) = mulIdem M := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [mulIdem]
+
+/-- The idempotent `mulIdem` is not a natural one: it is not of the form
+`λ id + μ τ`. Remark 2.5 says that its reflection is therefore an involution
+which is none of the four structure-free entries. -/
+theorem mulIdem_not_natural :
+    ¬ ∃ b c : K, ∀ M : Matrix (Fin 2) (Fin 2) K, mulIdem M = b • M + c • Mᵀ := by
+  rintro ⟨b, c, h⟩
+  have h1 := congrArg (fun M : Matrix (Fin 2) (Fin 2) K => M 0 1) (h !![0, 1; 0, 0])
+  have h2 := congrArg (fun M : Matrix (Fin 2) (Fin 2) K => M 1 0) (h !![0, 1; 0, 0])
+  have h3 := congrArg (fun M : Matrix (Fin 2) (Fin 2) K => M 0 1) (h !![0, 0; 1, 0])
+  simp [mulIdem, Matrix.smul_apply, Matrix.add_apply, Matrix.transpose_apply] at h1 h2 h3
+  exact one_ne_zero (h2.trans h3.symm)
+
+end Remark25

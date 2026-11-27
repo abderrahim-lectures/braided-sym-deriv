@@ -1,15 +1,16 @@
+import Research.BraidedSymDeriv.Basic
 /-
 # The general identities of Sections 2 and 3, and the strengthened Theorem 4.1
 
 The paper's results at their stated generality — arbitrary unital rings
 (noncommutative, any dimension, any characteristic), additive maps, and
-2-invertibility only where it is named.  Until v63.1 these identities were
+2-invertibility only where it is named.  These identities were
 kernel-checked only in an untracked review script; they are part of the
 development now.
 
 Conventions of the paper (Section 2, Section 3):
   x ·_σ y = μ(x⊗y) + μ(σ(x⊗y)),
-  E_D(x,y) = D(xy) - D(x)y - x D(y)                                  (Definition 3.1)
+  E_D(x,y) = D(xy) - D(x)y - x D(y)                                  (Definition 1.1)
   D is a braided-symmetric derivation for σ if D(x ·_σ y) = D(x) ·_σ y + x ·_σ D(y),
   σ_α(x⊗y) = α(y)⊗α(x); for an automorphism  x ·_{σ_α} y = xy + α(y)α(x) = xy + α(yx),
                         for an anti-automorphism x ·_{σ_α} y = xy + α(y)α(x) = xy + α(xy).
@@ -41,8 +42,13 @@ namespace BSDGeneral
 
 variable {A : Type*} [Ring A]
 
-/-- Leibniz defect of a map `D` (paper, Definition 3.1). -/
+/-- Leibniz defect of a map `D` (paper, Definition 1.1). This unbundled copy
+serves the results below, which quantify over arbitrary functions; it agrees
+with `BraidedSymDeriv.Ed` by `Ed_eq`. -/
 def Ed (D : A → A) (x y : A) : A := D (x * y) - D x * y - x * D y
+
+/-- The unbundled defect of this file is the basic layer's defect. -/
+theorem Ed_eq (D : A → A) (x y : A) : Ed D x y = BraidedSymDeriv.Ed D x y := rfl
 
 /-- Automorphism-type twisted product: `x ·_{σ_α} y = xy + α(y)α(x) = xy + α(yx)`. -/
 def prodA (α : A → A) (x y : A) : A := x * y + α (y * x)
@@ -54,8 +60,8 @@ section Auto
 
 variable (α : A →+ A) (D : A →+ A)
 
-/-- **Residual identity of Proposition 3.1, automorphism case** (paper, Section 3, displayed
-right after the proof of Proposition 3.1), with no hypothesis relating `D` and `α`:
+/-- **Residual identity of Proposition 3.2, automorphism case** (paper, Section 3, displayed
+right after the proof of Proposition 3.2), with no hypothesis relating `D` and `α`:
 `D(x·y) - D(x)·y - x·D(y) = E_D(x,y) + α(E_D(y,x)) + (Dα - αD)(yx)`. -/
 theorem residual_automorphism (hα : ∀ x y : A, α (x * y) = α x * α y) (x y : A) :
     D (prodA α x y) - prodA α (D x) y - prodA α x (D y)
@@ -63,7 +69,7 @@ theorem residual_automorphism (hα : ∀ x y : A, α (x * y) = α x * α y) (x y
   simp only [prodA, Ed, map_add, map_sub, hα]
   noncomm_ring
 
-/-- **Proposition 3.1(i)**: if `D α = α D` then the `σ_α`-Leibniz rule is equivalent to
+/-- **Proposition 3.2(i)**: if `D α = α D` then the `σ_α`-Leibniz rule is equivalent to
 `E_D(x,y) + α(E_D(y,x)) = 0` for all `x, y`. -/
 theorem bsd_iff_automorphism (hα : ∀ x y : A, α (x * y) = α x * α y)
     (hDα : ∀ x : A, D (α x) = α (D x)) :
@@ -129,7 +135,7 @@ theorem residual_antiautomorphism (hα : ∀ x y : A, α (x * y) = α y * α x) 
   simp only [prodB, Ed, map_add, map_sub, hα]
   noncomm_ring
 
-/-- **Proposition 3.1(ii)**: anti-automorphism case. -/
+/-- **Proposition 3.2(ii)**: anti-automorphism case. -/
 theorem bsd_iff_antiautomorphism (hα : ∀ x y : A, α (x * y) = α y * α x)
     (hDα : ∀ x : A, D (α x) = α (D x)) :
     (∀ x y : A, D (prodB α x y) = prodB α (D x) y + prodB α x (D y))
@@ -283,25 +289,34 @@ theorem char_two_strict :
   have := h 1 1
   simp at this
 
-/-- `σ = τ`: the product is `xy + yx`, so the `σ`-Leibniz rule *is* the Jordan-derivation
-condition (the paper: "BSDer_τ(A) = JDer(A) in every characteristic").  Definitional. -/
+/-- `σ = τ`: the product is `xy + yx`, so the `σ`-Leibniz rule *is* the
+Jordan-derivation condition (the paper: `BSDer_τ(A) = JDer(A)` in every
+characteristic). -/
 theorem bsd_tau_is_jordan (D : A →+ A) :
     (∀ x y : A, D (x * y + y * x) = (D x * y + y * D x) + (x * D y + D y * x))
-      ↔ (∀ x y : A, D (x * y + y * x) = (D x * y + y * D x) + (x * D y + D y * x)) :=
-  Iff.rfl
+      ↔ BraidedSymDeriv.JordanDerivation D := by
+  constructor
+  · intro h x y
+    linear_combination (norm := abel) h x y
+  · intro h x y
+    linear_combination (norm := abel) h x y
 
 /-- `σ = -id`: the product is `xy - xy = 0`, so every additive map is a BSD
 (the paper: "BSDer_{-id}(A) = End_K(A)"). -/
 theorem bsd_neg_id_all (D : A →+ A) (x y : A) :
     D (x * y - x * y) = (D x * y - D x * y) + (x * D y - x * D y) := by
-  simp
+  simp only [sub_self, map_zero, add_zero]
 
-/-- `σ = -τ`: the product is `xy - yx = [x,y]`, so the `σ`-Leibniz rule *is* the
-Lie-derivation condition.  Definitional. -/
+/-- `σ = -τ`: the product is `xy - yx = [x,y]`, so the `σ`-Leibniz rule *is*
+the Lie-derivation condition. -/
 theorem bsd_neg_tau_is_lie (D : A →+ A) :
     (∀ x y : A, D (x * y - y * x) = (D x * y - y * D x) + (x * D y - D y * x))
-      ↔ (∀ x y : A, D (x * y - y * x) = (D x * y - y * D x) + (x * D y - D y * x)) :=
-  Iff.rfl
+      ↔ BraidedSymDeriv.LieDerivation D := by
+  constructor
+  · intro h x y
+    linear_combination (norm := abel) h x y
+  · intro h x y
+    linear_combination (norm := abel) h x y
 
 
 variable {K : Type*} [CommRing K] {B : Type*} [Ring B] [Algebra K B]

@@ -1,15 +1,17 @@
 /-
-Closing the basis-pair gap in `TwistedCommutative.lean`.
+Closing the basis-pair gap in `Examples.lean`.
 
 `UV.D_twisted` and `TW.D1_alphader`, `TW.dd_der` (and the two commutation
 lemmas) quantify only over pairs of basis vectors.  The reduction from basis
 pairs to all pairs is left to a comment ("both sides are bilinear in the
 pair"), and the file proves no bilinearity lemma for `UV.mul` or `TW.mul`, so
-the commented reduction is not formalized.  Each statement is nevertheless a
-decidable statement about a finite type (`UV.V` has 16 elements, `TW.V` has 9),
-and `decide` closes them all directly.  Kernel-checked; no `native_decide`.
+the commented reduction is not formalized. Each statement is nevertheless a
+decidable statement about a finite type (`UV.V` has 625 elements, `TW.V` has
+27), and `decide` closes them all directly. The basis-pair checks of
+`Examples.lean` cover 16 and 9 pairs; the checks here cover 625 x 625 and
+27 x 27. Kernel-checked; no `native_decide`.
 -/
-import Research.BraidedSymDeriv.TwistedCommutative
+import Research.BraidedSymDeriv.Examples
 
 set_option maxRecDepth 400000
 
@@ -18,7 +20,7 @@ namespace Closures
 /-! ## Example 4.2 (the block `UV`), over all 16 x 16 pairs -/
 
 theorem UV_D_comm_alpha_all : ∀ a : UV.V, UV.D (UV.alpha a) = UV.alpha (UV.D a) := by
-  decide
+  decide -- explicit-proof-exempt: finite computation on a finite type
 
 /-! `UV.D_twisted` (the Leibniz rule for Example 4.2) is the one basis-pair
 statement that does *not* close by enumeration: `decide` over the pairs of
@@ -151,19 +153,19 @@ theorem UV_D_twisted_all :
 /-! ## Proposition 4.4 (the block `TW`), over all 9 x 9 pairs -/
 
 theorem TW_D1_comm_alpha_all : ∀ a : TW.V, TW.D1 (TW.alpha a) = TW.alpha (TW.D1 a) := by
-  decide
+  decide -- explicit-proof-exempt: finite computation on a finite type
 
 theorem TW_D1_alphader_all :
     ∀ a b : TW.V,
       TW.D1 (TW.mul a b) = TW.mul (TW.D1 a) (TW.alpha b) + TW.mul (TW.alpha a) (TW.D1 b) := by
-  decide
+  decide -- explicit-proof-exempt: finite computation on a finite type
 
 theorem TW_dd_comm_alpha_all : ∀ a : TW.V, TW.dd (TW.alpha a) = TW.alpha (TW.dd a) := by
-  decide
+  decide -- explicit-proof-exempt: finite computation on a finite type
 
 theorem TW_dd_der_all :
     ∀ a b : TW.V, TW.dd (TW.mul a b) = TW.mul (TW.dd a) b + TW.mul a (TW.dd b) := by
-  decide
+  decide -- explicit-proof-exempt: finite computation on a finite type
 
 #print axioms UV_D_comm_alpha_all
 #print axioms UV_D_twisted_all

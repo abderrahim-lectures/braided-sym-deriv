@@ -26,12 +26,12 @@ elaborates under the project's own toolchain with no `sorry`, no
 -/
 import Background.JordanHerstein
 
+namespace Bresar1988
+
 /-- `linear_combination` leaves `(-1) • x` behind; normalise it away before
 `noncomm_ring`. -/
 macro "NC" : tactic =>
   `(tactic| first | noncomm_ring | (simp only [neg_one_smul, neg_neg]; noncomm_ring))
-
-namespace Bresar1988
 
 open Background.JordanHerstein
 
@@ -253,7 +253,7 @@ theorem six (h2 : TwoTorsionFree A) (hs : SemiprimeRing A) {D : A →+ A} (hD : 
       = leibnizDefect D a b * (x * (a * c - c * a) * y * leibnizDefect D a c * x) * (a * b - b * a) := by
     noncomm_ring
   rw [e1, e2, h5 (x * (a * c - c * a) * y * leibnizDefect D a c * x)]
-  simp
+  simp only [neg_zero]
 
 /-- (7) of Brešar 1988: `w(a,b) * x * [d,c] = 0`. -/
 theorem seven (h2 : TwoTorsionFree A) (hs : SemiprimeRing A) {D : A →+ A} (hD : JDer D)
@@ -277,7 +277,7 @@ theorem seven (h2 : TwoTorsionFree A) (hs : SemiprimeRing A) {D : A →+ A} (hD 
       = leibnizDefect D a b * (x * (d * c - c * d) * y * leibnizDefect D d b * x) * (a * c - c * a) := by
     noncomm_ring
   rw [e1, e2, h6 (x * (d * c - c * d) * y * leibnizDefect D d b * x)]
-  simp
+  simp only [neg_zero]
 
 /-- (8) of Brešar 1988: `w(a,b) * [d,c] = 0`. -/
 theorem eight (h2 : TwoTorsionFree A) (hs : SemiprimeRing A) {D : A →+ A} (hD : JDer D)
@@ -300,7 +300,7 @@ theorem defect_central (h2 : TwoTorsionFree A) (hs : SemiprimeRing A) {D : A →
         = leibnizDefect D a b * (c * y) * (leibnizDefect D a b * c - c * leibnizDefect D a b)
           - c * (leibnizDefect D a b * y * (leibnizDefect D a b * c - c * leibnizDefect D a b)) := by noncomm_ring
     rw [e, h7 (c * y), h7 y]
-    simp
+    simp only [mul_zero, zero_mul, sub_self, add_zero]
   exact sub_eq_zero.mp hmain
 
 /-- (9) of Brešar 1988: `2 w² = w · D([a,b])`. -/

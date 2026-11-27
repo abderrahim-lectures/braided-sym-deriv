@@ -4,7 +4,7 @@
 `Reduction.lean` proves that the general question of Remark 4.6 is *implied by*
 the vanishing of the defect on `A₋ × A₋` (`thm41_of_odd_odd`).  This file proves
 the converse direction, and with it the equivalence that Remark 4.6 states as of
-v77:
+Remark 4.6:
 
   (i)   `D` is a derivation,
   (ii)  `E_D = 0` on the mixed pairs `A₊ × A₋`,
@@ -21,7 +21,7 @@ theorem applied to `A₊`, odd–odd pairs because the defect is alternating the
 Proposition 3.2(i)) — and an antisymmetric defect makes `D` a Jordan derivation,
 which is a derivation by Brešar 1988, Theorem 1.
 
-The paper prints this as a paragraph of Remark 4.6 (v77); no numbered result is
+The paper prints this as a paragraph of Remark 4.6 (v85); no numbered result is
 added.
 -/
 import Research.BraidedSymDeriv.Reduction

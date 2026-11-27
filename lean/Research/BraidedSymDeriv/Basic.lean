@@ -1,24 +1,38 @@
 import Mathlib.Algebra.Group.Hom.Basic
 import Mathlib.Algebra.Ring.Basic
-import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.NoncommRing
+import Mathlib.Tactic.Ring
 
 /-!
-# Braided-Symmetric Derivations
+# The basic layer of "Braided-Symmetric Derivations of Algebras" (v85)
 
-Definitions and basic lemmas for braided-symmetric derivations of
-algebras, following
-[Adrabi2026, §2].
+Definitions and basic lemmas for braided-symmetric derivations of algebras,
+following [Adrabi2026, §2–§3]. The modules that state the paper's general
+results (`Defect`, `Theorem41`, `Examples`, `Paper`) import this one. The
+standalone computational modules (`Remark25`, `Remark46`, `Dimensions`,
+`QuaternionConj`, `QuaternionDim`) keep their own concrete coordinate
+tables, since they compute on finite models rather than on the general
+definitions.
+
+The paper's `σ : A ⊗ A → A ⊗ A` is encoded here as a binary map
+`σ : A → A → A`; this is lossy (it forgets the tensor structure), which is why
+the classification of the involutions `σ` themselves lives in `Remark25.lean`
+in the matrix form of `V ⊗ V`, not in this file.
 
 ## Main definitions
 
-* `BraidedSymmetricDerivation`: D satisfies the Leibniz rule for ·_σ.
-* `JordanDerivation`: D(x∘y) = D(x)∘y + x∘D(y) where x∘y = xy+yx.
-* `Der` / `Inn`: derivations and inner derivations.
+* `symmetrizedProduct`: `x ·_σ y = xy + σ x y * σ y x` (Definition 2.1).
+* `BraidedSymmetricDerivation`: the Leibniz rule for `·_σ` (Definition 2.1).
+* `JordanDerivation`: `D(x∘y) = D(x)∘y + x∘D(y)` with `x∘y = xy+yx`.
+* `Der`, `Inn`, `innerDerivation`: derivations and inner derivations.
+* `leibnizDefect`, `Ed`: the Leibniz defect `E_D(x,y) = D(xy) - D(x)y - xD(y)`
+  (Definition 1.1), bundled and unbundled.
+* `Comm`, `TwistedAlpha`, `TwistedAlphaAnti`: the twisted identity of
+  Definition 2.1 and Section 3.
 
 ## References
 
-* [Adrabi2026] Adrabi, "Braided-Symmetric Derivations of Algebras".
+* [Adrabi2026] Adrabi, "Braided-Symmetric Derivations of Algebras", v85.
 -/
 
 -- A ranges over any (possibly noncommutative) ring; every definition below is
@@ -154,6 +168,55 @@ def Inn (D : A →+ A) : Prop :=
   -- subset of the ambient additive group of maps A →+ A.
   ∃ a : A, innerDerivation a = D
 
+/-! ## The Leibniz defect (Definition 1.1) -/
+
+/-- The Leibniz defect of an arbitrary map, `E_D(x,y) = D(xy) - D(x)y - xD(y)`.
+This is the paper's Definition 1.1 without an additivity hypothesis, the form
+used by the Section 3 computations. -/
+def Ed (D : A → A) (x y : A) : A :=
+  D (x * y) - D x * y - x * D y
+
+/-- The Leibniz defect of a map, under the name the paper gives it.  Alias of
+`Ed`; the bundled form for additive maps is `leibnizDefectHom`. -/
+abbrev leibnizDefect (D : A → A) (x y : A) : A := Ed D x y
+
+/-- The Leibniz defect of an additive map. -/
+def leibnizDefectHom (D : A →+ A) (x y : A) : A := Ed D x y
+
+/-- The defect is additive in the first argument. -/
+theorem leibnizDefect_add_left (D : A →+ A) (a a' b : A) :
+    leibnizDefect (D : A → A) (a + a') b
+      = leibnizDefect (D : A → A) a b + leibnizDefect (D : A → A) a' b := by
+  unfold leibnizDefect Ed
+  rw [add_mul, map_add, map_add, add_mul]
+  noncomm_ring
+
+/-- The defect is additive in the second argument. -/
+theorem leibnizDefect_add_right (D : A →+ A) (a b b' : A) :
+    leibnizDefect (D : A → A) a (b + b')
+      = leibnizDefect (D : A → A) a b + leibnizDefect (D : A → A) a b' := by
+  unfold leibnizDefect Ed
+  rw [mul_add, map_add, map_add, mul_add]
+  noncomm_ring
+
+/-- The defect of an additive map is determined by the unbundled defect. -/
+theorem leibnizDefectHom_eq (D : A →+ A) (x y : A) :
+    leibnizDefectHom D x y = Ed D x y := rfl
+
+/-! ## The twisted identities of Section 3 -/
+
+/-- `D` commutes with `α`. -/
+def Comm (D : A →+ A) (α : A → A) : Prop := ∀ x, D (α x) = α (D x)
+
+/-- The `σ_α`-twisted Leibniz identity for an automorphism `α`, in the expanded
+form used in Proposition 3.2 and Theorem 4.1. -/
+def TwistedAlpha (α : A →+* A) (D : A →+ A) : Prop :=
+  ∀ x y, D (x * y + α (y * x)) = D x * y + α (y * D x) + (x * D y + α (D y * x))
+
+/-- The `σ_α`-twisted Leibniz identity for an anti-automorphism `α`. -/
+def TwistedAlphaAnti (α : A → A) (D : A →+ A) : Prop :=
+  ∀ x y, D (x * y + α y * α x) = D x * y + α y * α (D x) + (x * D y + α (D y) * α x)
+
 /-- (Remark 2.4) Every derivation is a Jordan derivation. -/
 theorem Der.subset_JDer {D : A →+ A} (hD : Der D) : JordanDerivation D := by
   -- This is the classical inclusion Der(A) ⊆ JDer(A) restated categorically
@@ -244,49 +307,6 @@ theorem not_Der_of_add_central {d τ : A →+ A} (hd : Der d) (h1 : τ 1 ≠ 0) 
   rw [AddMonoidHom.add_apply, Der.map_one hd, zero_add] at hsum
   exact h1 hsum
 
-/-! ## Lie derivations of matrix algebras -/
-namespace BraidedSymDerivTrace
-
-variable {n K : Type*} [Fintype n] [DecidableEq n] [Field K]
-
-/-- τ(x) = tr(x)·I on M_n(K). -/
-def traceScalar : Matrix n n K →+ Matrix n n K :=
-  AddMonoidHom.mk' (fun x => Matrix.scalar n (Matrix.trace x)) fun x y => by
-    rw [Matrix.trace_add, map_add]
-
-theorem traceScalar_central (x y : Matrix n n K) :
-    traceScalar x * y = y * traceScalar x := by
-  show Matrix.scalar n (Matrix.trace x) * y = y * Matrix.scalar n (Matrix.trace x)
-  exact ((Matrix.scalar_commute (Matrix.trace x) (fun _ => Commute.all _ _) y)).eq
-
-theorem traceScalar_commutator (x y : Matrix n n K) :
-    traceScalar (x * y - y * x) = 0 := by
-  show Matrix.scalar n (Matrix.trace (x * y - y * x)) = 0
-  rw [Matrix.trace_sub, Matrix.trace_mul_comm x y, sub_self, map_zero]
-
-theorem traceScalar_one : traceScalar (1 : Matrix n n K) = Matrix.scalar n (Fintype.card n : K) := by
-  show Matrix.scalar n (Matrix.trace (1 : Matrix n n K)) = _
-  rw [Matrix.trace_one]
-
-/-- On M_n(K) with n ≠ 0 in K, x ↦ tr(x)·I is a Lie derivation and not a
-    derivation. -/
-theorem traceScalar_lie_not_der (hn : (Fintype.card n : K) ≠ 0) :
-    LieDerivation (0 + traceScalar : Matrix n n K →+ Matrix n n K) ∧
-      ¬ Der (0 + traceScalar : Matrix n n K →+ Matrix n n K) := by
-  have hd : Der (0 : Matrix n n K →+ Matrix n n K) := by
-    intro x y
-    rw [AddMonoidHom.zero_apply, AddMonoidHom.zero_apply, AddMonoidHom.zero_apply,
-      zero_mul, mul_zero, add_zero]
-  refine ⟨LieDerivation.add_central hd traceScalar_central traceScalar_commutator, ?_⟩
-  have hne : Nonempty n :=
-    Fintype.card_pos_iff.mp (Nat.pos_of_ne_zero fun h0 => hn (by rw [h0, Nat.cast_zero]))
-  apply not_Der_of_add_central hd
-  rw [traceScalar_one]
-  intro h
-  exact hn ((Matrix.scalar_inj (n := n)).mp (h.trans (map_zero _).symm))
-
-end BraidedSymDerivTrace
-
 /-! ## The identity braiding -/
 
 /-- The identity braiding σ(x⊗y) = x⊗y, written as a binary map σ(x,y) = x. -/
@@ -328,6 +348,5 @@ theorem braidedSymmetricDerivation_id_of_two_eq_zero
 #print axioms braidedSymmetricDerivation_id_iff_Der
 #print axioms braidedSymmetricDerivation_id_of_two_eq_zero
 #print axioms Der.subset_JDer
-#print axioms BraidedSymDerivTrace.traceScalar_lie_not_der
 
 end BraidedSymDeriv

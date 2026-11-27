@@ -38,11 +38,11 @@ import Mathlib.Tactic.NoncommRing
 namespace BraidedSymDerivSharpness
 
 /-- `R` is semiprime if `a * R * a = 0` forces `a = 0` (Brešar 1988, p. 1003). -/
-def Semiprime {A : Type*} [Zero A] (P : A → A → A) : Prop :=
+def SemiprimeMul {A : Type*} [Zero A] (P : A → A → A) : Prop :=
   ∀ a : A, (∀ r : A, P (P a r) a = 0) → a = 0
 
 /-- `A` is 2-torsion-free if `a + a = 0` forces `a = 0`. -/
-def TwoTorsionFree (A : Type*) [Add A] [Zero A] : Prop := ∀ a : A, a + a = 0 → a = 0
+def TwoTorsionFreeAdd (A : Type*) [Add A] [Zero A] : Prop := ∀ a : A, a + a = 0 → a = 0
 
 /-! ## 1. Corollary 3.5: semiprime is needed — `Λ(F₃²)` -/
 
@@ -64,7 +64,7 @@ def ljor (u v : L3) : L3 := ladd (lmul u v) (lmul v u)
 def lD (u : L3) : L3 := (0, u.2.1, 0, 0)
 
 /-- `Λ(F₃²)` is not semiprime: `x * r * x = 0` for every `r`, and `x ≠ 0`. -/
-theorem lam_not_semiprime : ¬ Semiprime lmul := by
+theorem lam_not_semiprime : ¬ SemiprimeMul lmul := by
   intro h
   have hx : (⟨0, 1, 0, 0⟩ : L3) = 0 :=
     h ⟨0, 1, 0, 0⟩ (by
@@ -113,19 +113,19 @@ def f4tw (u v : F4) : F4 := f4add (f4mul u v) (f4mul (f4alpha v) (f4alpha u))
 theorem f4_alpha_involutive : ∀ x : F4, f4alpha (f4alpha x) = x := by decide
 
 theorem f4_alpha_mul : ∀ x y : F4, f4alpha (f4mul x y) = f4mul (f4alpha x) (f4alpha y) := by
-  decide
+  decide -- explicit-proof-exempt: finite computation on a finite type
 
 theorem f4_D_comm : ∀ x : F4, f4D (f4alpha x) = f4alpha (f4D x) := by decide
 
 /-- `D` satisfies the `σ_α`-Leibniz rule. -/
 theorem f4_D_tw :
     ∀ x y : F4, f4D (f4tw x y) = f4add (f4tw (f4D x) y) (f4tw x (f4D y)) := by
-  decide
+  decide -- explicit-proof-exempt: finite computation on a finite type
 
 /-- `D` is a Jordan derivation: in characteristic 2 the Jordan product vanishes. -/
 theorem f4_D_jder :
     ∀ x y : F4, f4D (f4jor x y) = f4add (f4jor (f4D x) y) (f4jor x (f4D y)) := by
-  decide
+  decide -- explicit-proof-exempt: finite computation on a finite type
 
 /-- `D` is not a derivation: at `(1, ω)` the left side is `D(ω) = 1` and the
 right side is `0`. -/
@@ -137,14 +137,14 @@ theorem f4_D_not_der :
   exact absurd hxy (by decide)
 
 /-- `F₄` is a field, hence semiprime. -/
-theorem f4_semiprime : Semiprime f4mul := by
+theorem f4_semiprime : SemiprimeMul f4mul := by
   intro a ha
   revert ha
   revert a
-  decide
+  decide -- explicit-proof-exempt: finite computation on a finite type
 
 /-- `F₄` is not 2-torsion-free. -/
-theorem f4_not_twoTorsionFree : ¬ TwoTorsionFree F4 := by
+theorem f4_not_twoTorsionFree : ¬ TwoTorsionFreeAdd F4 := by
   intro h
   have h1 : (⟨1, 0⟩ : F4) + ⟨1, 0⟩ = 0 := by decide
   have h0 : (⟨1, 0⟩ : F4) = 0 := h _ h1
@@ -195,11 +195,14 @@ def E489 (x y : A489) : A489 :=
 theorem E489_not_symm :
     E489 ⟨0, 1, 0, 0⟩ ⟨0, 0, 1, 0⟩ = (0, 0, 0, 2) ∧
       E489 ⟨0, 0, 1, 0⟩ ⟨0, 1, 0, 0⟩ = (0, 0, 0, 1) := by
-  decide
+  decide -- explicit-proof-exempt: finite computation on a finite type
 
 /-! ## 4. Remark 4.6: the weakened reducedness is strictly weaker -/
 
-/-- `F₃[ε]/(ε³)`. -/
+/-- `F₃[ε]/(ε³)`, in the triple model. This is the same algebra as `TW` in
+`Examples.lean`, which uses the `Fin 3 → ZMod 3` model; the two tables are kept
+separately because the checks here are coordinatewise and the ones there are
+basis-pair sums. -/
 abbrev A488 := ZMod 3 × ZMod 3 × ZMod 3
 
 def m488 (u v : A488) : A488 :=
@@ -221,6 +224,6 @@ theorem A488_no_skew_square_zero :
   intro z hz hs
   revert hz hs
   revert z
-  decide
+  decide -- explicit-proof-exempt: finite computation on a finite type
 
 end BraidedSymDerivSharpness

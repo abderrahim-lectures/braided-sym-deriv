@@ -2,7 +2,10 @@
 # Remark 4.6: reducedness and commutativity cannot both be dropped
 
 Kernel-checked formalisation of the counterexample of Remark 4.6 of
-"Braided-Symmetric Derivations of Algebras" (v63).
+"Braided-Symmetric Derivations of Algebras" (v85). The dimension counts for the
+same algebra are in `Dimensions.lean`, which uses the `ZMod 3` model; the
+coordinate table here is over `Fin 3`, and the two tables are the same
+computation kept in the form each proof needs.
 
 * `A` is the four-dimensional `F_3`-algebra with basis `1, t, v, w` and products
   `t*t = 0`, `t*v = v*t = t*w = w*t = 0`, `v*v = w*w = w*v = t`, `v*w = 0`;
@@ -27,7 +30,7 @@ So, by `leibniz` and `not_deriv`, `BSDer_{sigma_alpha}(A)^alpha` contains an
 element that is not a derivation: Theorem 4.1 fails when its hypotheses that `A`
 is commutative and that `A` is reduced are both dropped.  The algebra is neither
 commutative (`v*w = 0` while `w*v = t`) nor reduced (`t != 0` and `t*t = 0`), so
-the example does not isolate commutativity; the paper says so from v64 on, and
+the example does not isolate commutativity; the paper says so in v85, and
 `Dimensions.lean` records the two dimension counts that make it sharp.
 
 ## The two dimension counts
@@ -122,7 +125,7 @@ theorem alpha_one : alpha one = one := by
 algebra; the sign bookkeeping (`(-1) * (-1) = 1` in `F_3`) is where a hand proof
 uses characteristic three. -/
 theorem alpha_mul : ∀ x y : A, alpha (mul x y) = mul (alpha x) (alpha y) := by
-  decide
+  decide -- explicit-proof-exempt: finite computation on a finite type
 
 theorem alpha_involutive : ∀ x : A, alpha (alpha x) = x := by
   intro x
@@ -168,7 +171,7 @@ def bsd (x y : A) : A := mul x y + mul (alpha y) (alpha x)
 /-- `D` satisfies the twisted Leibniz rule: `D` is a braided-symmetric
 derivation for `sigma_alpha`.  Checked over the 81 * 81 pairs. -/
 theorem leibniz : ∀ x y : A, D (bsd x y) = bsd (D x) y + bsd x (D y) := by
-  decide
+  decide -- explicit-proof-exempt: finite computation on a finite type
 
 /-- `D` is not a derivation: at `(v,w)` the identity would give `0 = t`. -/
 theorem not_deriv : ¬ ∀ x y : A, D (mul x y) = mul (D x) y + mul x (D y) := by
@@ -193,10 +196,10 @@ theorem not_deriv : ¬ ∀ x y : A, D (mul x y) = mul (D x) y + mul x (D y) := b
 
 /-- The Leibniz defect of `D` at `(v,w)` is `-t`. -/
 theorem defect_vw : D (mul v w) - mul (D v) w - mul v (D w) = - t := by
-  decide
+  decide -- explicit-proof-exempt: finite computation on a finite type
 
 /-- `(v + w)^2 = 0`, so `A_-` contains a nonzero square-zero element. -/
 theorem skew_sq_zero : mul (v + w) (v + w) = 0 := by
-  decide
+  decide -- explicit-proof-exempt: finite computation on a finite type
 
 end BSD.Remark46
