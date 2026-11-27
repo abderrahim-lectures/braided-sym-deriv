@@ -1,4 +1,5 @@
 import Mathlib
+import Background.JordanHerstein
 import Research.BraidedSymDeriv.Basic
 
 /-!
@@ -205,8 +206,8 @@ theorem der_twisted_iff_comm {R : Type*} [Ring R] (α : R ≃+* R) (D : R →+ R
 
 /-- A linear map is a Jordan derivation exactly when its defect is
 antisymmetric: `E_D(x,y) + E_D(y,x) = 0` for all `x, y`. This is the
-computation displayed in the paper after the cocycle identity (Proposition
-`rem:jordan-defect` of v85). -/
+computation displayed in the paper after the cocycle identity (Remark
+`rem:jordan-defect` of v86). -/
 theorem jordan_iff_defect_sum (D : A →+ A) :
     BraidedSymDeriv.JordanDerivation D
       ↔ ∀ x y, leibnizDefectHom D x y + leibnizDefectHom D y x = 0 := by
@@ -222,9 +223,25 @@ theorem jordan_iff_defect_sum (D : A →+ A) :
     rw [map_add]
     linear_combination (norm := noncomm_ring) hxy
 
+/-- The square identity linearises to the Jordan condition in every
+characteristic (Appendix, "The two Jordan forms"). This is
+`Background.JordanHerstein.jder_of_hersteinJordan`, not a second proof. -/
+theorem jordan_of_square (D : A →+ A)
+    (h : ∀ x, D (x * x) = D x * x + x * D x) :
+    BraidedSymDeriv.JordanDerivation D := by
+  have h' : Background.JordanHerstein.hersteinJordan D := h
+  have hJ : Background.JordanHerstein.JDer D :=
+    Background.JordanHerstein.jder_of_hersteinJordan h'
+  intro x y
+  have hthis := hJ x y
+  simp only [Background.JordanHerstein.JDer, Background.JordanHerstein.jordan, map_add] at hthis
+  rw [map_add, hthis]
+  abel
+
 #print axioms prop_defect_aut
 #print axioms prop_defect_anti
 #print axioms der_twisted_iff_comm
 #print axioms jordan_iff_defect_sum
+#print axioms jordan_of_square
 
 end BraidedSymDeriv

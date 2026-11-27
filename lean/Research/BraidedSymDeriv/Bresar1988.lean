@@ -63,19 +63,11 @@ theorem defect_skew' {D : A →+ A} (hD : JDer D) (x y : A) :
   have h := defect_skew hD x y
   exact eq_neg_iff_add_eq_zero.mpr h
 
-/-- Herstein's square form on a 2-torsion-free ring. -/
+/-- Herstein's square form on a 2-torsion-free ring. This is
+`Background.JordanHerstein.hersteinJordan_of_jder`, not a second proof. -/
 theorem sq_of_jder (h2 : TwoTorsionFree A) {D : A →+ A} (hD : JDer D) (x : A) :
-    D (x * x) = D x * x + x * D x := by
-  have hd : D (x * x) + D (x * x) = (D x * x + x * D x) + (D x * x + x * D x) := by
-    have h := hD x x
-    simp only [jordan, map_add] at h
-    linear_combination (norm := noncomm_ring) h
-  have hz : (D (x * x) - (D x * x + x * D x)) + (D (x * x) - (D x * x + x * D x)) = 0 := by
-    have h1 : (D (x * x) - (D x * x + x * D x)) + (D (x * x) - (D x * x + x * D x))
-        = (D (x * x) + D (x * x))
-          - ((D x * x + x * D x) + (D x * x + x * D x)) := by abel
-    rw [h1, hd]; abel
-  exact sub_eq_zero.mp (h2 _ hz)
+    D (x * x) = D x * x + x * D x :=
+  Background.JordanHerstein.hersteinJordan_of_jder h2 hD x
 
 /-- `w(a,a) = 0`. -/
 theorem defect_self (h2 : TwoTorsionFree A) {D : A →+ A} (hD : JDer D) (x : A) :

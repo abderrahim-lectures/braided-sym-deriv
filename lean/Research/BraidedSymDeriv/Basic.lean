@@ -1,5 +1,6 @@
 import Mathlib.Algebra.Group.Hom.Basic
 import Mathlib.Algebra.Ring.Basic
+import Mathlib.RingTheory.Derivation.Basic
 import Mathlib.Tactic.NoncommRing
 import Mathlib.Tactic.Ring
 
@@ -29,6 +30,11 @@ in the matrix form of `V ⊗ V`, not in this file.
   (Definition 1.1), bundled and unbundled.
 * `Comm`, `TwistedAlpha`, `TwistedAlphaAnti`: the twisted identity of
   Definition 2.1 and Section 3.
+
+Mathlib's `Derivation` is bridged by `der_of_mathlibDerivation`. TauCeti's
+`jordanInnerDerivation` is an inner derivation of a Jordan algebra; it does not
+cover the associative-ring setting used here, where the Jordan product is the
+symmetrized product `xy + yx` of an associative ring.
 
 ## References
 
@@ -344,9 +350,29 @@ theorem braidedSymmetricDerivation_id_of_two_eq_zero
   rw [symmetrizedProduct_id, symmetrizedProduct_id, symmetrizedProduct_id,
     h2 (x * y), h2 (D x * y), h2 (x * D y), map_zero, add_zero]
 
+/-! ## Mathlib's derivations
+
+Mathlib's `Derivation R A A` is the commutative-algebra case of `Der`; the
+bridge below lets the paper's commutative results use Mathlib's API instead of
+restating it. -/
+section MathlibDerivation
+
+variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
+
+theorem der_of_mathlibDerivation (D : Derivation R A A) : Der (D : A →+ A) := by
+  intro x y
+  have h := D.leibniz (a := x) (b := y)
+  rw [smul_eq_mul, smul_eq_mul] at h
+  change (D : A → A) (x * y) = (D : A → A) x * y + x * (D : A → A) y
+  rw [h]
+  ring
+
+end MathlibDerivation
+
 #print axioms jordanDerivation_of_braidedSymmetricDerivation_std
 #print axioms braidedSymmetricDerivation_id_iff_Der
 #print axioms braidedSymmetricDerivation_id_of_two_eq_zero
 #print axioms Der.subset_JDer
+#print axioms der_of_mathlibDerivation
 
 end BraidedSymDeriv

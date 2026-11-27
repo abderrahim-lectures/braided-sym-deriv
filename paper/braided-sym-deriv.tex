@@ -1,5 +1,5 @@
 % The change log, from the first release to the present one, is in README.md.
-% Version: v85 (2026-11-27) — the Jordan-defect equivalence is a proposition; Lean package refactored
+% Version: v86 (2026-11-27) — Remark 3.3 carries the full two-case calculation
 \documentclass[]{interact}
 \usepackage[utf8]{inputenc}
 
@@ -45,7 +45,7 @@
 \newcommand{\BSDer}{\mathrm{BSDer}}
 \newcommand{\ADer}{\mathrm{Der}_\alpha}
 
-\newcommand{\paperversion}{85}
+\newcommand{\paperversion}{86}
 
 \begin{document}
 \title{Braided-Symmetric Derivations of Algebras}
@@ -483,13 +483,37 @@ The computation of the two residual identities uses neither the unit of $A$ nor 
 Let $\alpha$ be an involutive automorphism or anti-automorphism of $A$, and let $D \in \Der(A)$.
 Then $E_D = 0$.
 
-By~\eqref{eq:twisted-product}, the two sides of the $\sigma_\alpha$-identity differ by
+By~\eqref{eq:twisted-product}, for an automorphism $x \cdot_{\sigma_\alpha} y = xy + \alpha(yx)$.
+Since $D$ is a derivation,
 \[
-D(\alpha(yx)) - \alpha(D(yx)),
+\begin{aligned}
+D(x \cdot_{\sigma_\alpha} y) &= D(xy) + D(\alpha(yx)),\\
+D(x) \cdot_{\sigma_\alpha} y + x \cdot_{\sigma_\alpha} D(y)
+&= \bigl(D(x)y + \alpha(yD(x))\bigr) + \bigl(xD(y) + \alpha(D(y)x)\bigr).
+\end{aligned}
 \]
-and for an anti-automorphism the same computation with $\alpha(xy)$ in place of $\alpha(yx)$ applies.
+Subtracting the second line from the first, and using $D(yx) = D(y)x + yD(x) + E_D(y,x)$, gives
+\[
+\begin{aligned}
+& D(x \cdot_{\sigma_\alpha} y) - D(x) \cdot_{\sigma_\alpha} y - x \cdot_{\sigma_\alpha} D(y)\\
+&\quad = E_D(x,y) + \alpha(E_D(y,x)) + D(\alpha(yx)) - \alpha(D(yx))\\
+&\quad = E_D(x,y) + \alpha(E_D(y,x)) + (D\alpha - \alpha D)(yx).
+\end{aligned}
+\]
+Since $E_D = 0$, the difference is $(D\alpha - \alpha D)(yx)$.
 
-Since $A$ is unital, the products $yx$ span $A$.
+For an anti-automorphism $x \cdot_{\sigma_\alpha} y = xy + \alpha(xy)$.
+The same steps with $xy$ in place of $yx$ give
+\[
+\begin{aligned}
+& D(x \cdot_{\sigma_\alpha} y) - D(x) \cdot_{\sigma_\alpha} y - x \cdot_{\sigma_\alpha} D(y)\\
+&\quad = E_D(x,y) + \alpha(E_D(x,y)) + D(\alpha(xy)) - \alpha(D(xy))\\
+&\quad = E_D(x,y) + \alpha(E_D(x,y)) + (D\alpha - \alpha D)(xy),
+\end{aligned}
+\]
+so with $E_D = 0$ the difference is $(D\alpha - \alpha D)(xy)$.
+
+Since $A$ is unital, the products $yx$ and $xy$ span $A$.
 So $D \in \BSDer_{\sigma_\alpha}(A)$ if and only if $D\alpha = \alpha D$.
 
 We now examine the inner derivations $\operatorname{ad}_g$ in this class. % claim-ok: factual description of the plan
@@ -516,7 +540,8 @@ Then $\BSDer_{\sigma_\alpha}(A)^\alpha \cap \JDer(A) = \Der(A)^\alpha$, where $\
 
 \begin{proof}
 Every derivation is a Jordan derivation by Remark~\ref{rem:sigma-derivation-classification}.
-With Proposition~\ref{prop:defect}, this gives $\Der(A)^\alpha \subseteq \BSDer_{\sigma_\alpha}(A)^\alpha \cap \JDer(A)$.
+A derivation that commutes with $\alpha$ lies in $\BSDer_{\sigma_\alpha}(A)^\alpha$ by Remark~\ref{rem:inner-twisted}; the last sentence of Proposition~\ref{prop:defect} states the same inclusion.
+Hence $\Der(A)^\alpha \subseteq \BSDer_{\sigma_\alpha}(A)^\alpha \cap \JDer(A)$.
 
 Conversely, every Jordan derivation of $A$ is a derivation by Theorem~\ref{thm:bresar}, which applies since a $K$-linear map is additive.
 The $\circ$ form of the Jordan condition and the $x^2$ form of Herstein agree by the linearization of Section~\ref{sec:sigma-derivations}, which uses the $2$-torsion-freeness assumed here.
@@ -790,6 +815,100 @@ The two forms of the Jordan condition agree by the linearization of Section~\ref
 
 Thus (i), (ii) and (iii) are equivalent, and a counterexample to the conclusion for reduced $A$ has a nonzero defect on the mixed pairs as well as on $A_- \times A_-$. The example above, where $E$ vanishes on the mixed pairs, escapes this because its algebra is not reduced.
 \end{remark}
+
+\section{Calculations}\label{sec:calculations}
+
+This appendix writes out the computations that the proofs summarize. % claim-ok: factual description of this appendix
+
+\paragraph{The two Jordan forms.} % lean: jordan_of_square
+Let $D$ satisfy the square identity $D(x^2) = D(x)x + xD(x)$ for all $x$.
+For $x, y \in A$,
+\[
+\begin{aligned}
+D((x+y)^2)
+&= D(x^2 + xy + yx + y^2)\\
+&= D(x^2) + D(xy) + D(yx) + D(y^2).
+\end{aligned}
+\]
+The square identity at $x+y$ gives
+\[
+D((x+y)^2) = D(x)x + xD(x) + D(x)y + xD(y) + D(y)x + yD(x) + D(y)y + yD(y).
+\]
+Subtracting the square identities at $x$ and at $y$ leaves
+\[
+D(xy) + D(yx) = D(x)y + xD(y) + D(y)x + yD(x),
+\]
+that is, $D(x \circ y) = D(x) \circ y + x \circ D(y)$.
+Conversely, setting $y = x$ in the $\circ$ condition gives $2D(x^2) = 2(D(x)x + xD(x))$, and the factor $2$ is cancelled when $2$ is invertible or $A$ is $2$-torsion-free.
+
+\paragraph{The parity cases of Theorem 4.1.} % lean: defect_same_parity, defect_mixed_parity
+Let $E = E_D$, and let $x, y$ lie in the same part $A_s$ with $s = \pm 1$.
+Then $\alpha(x) = sx$, $\alpha(y) = sy$, and $xy$, $D(x)y$ and $xD(y)$ lie in $A_+$.
+So $E(x,y) \in A_+$ and $E(y,x) \in A_+$.
+Proposition~\ref{prop:defect}(i) gives $E(x,y) + \alpha(E(y,x)) = 0$.
+Since $E(y,x) \in A_+$, $\alpha(E(y,x)) = E(y,x)$, so $2E(x,y) = 0$.
+The invertibility of $2$ gives $E(x,y) = 0$.
+
+Now let $x \in A_+$ and $y \in A_-$, and put $z = E(x,y)$.
+Proposition~\ref{prop:defect}(i) gives $z \in A_-$.
+The cocycle identity~\eqref{eq:cocycle} at $(z,x,y)$ is
+\[
+zE(x,y) - E(zx,y) + E(z,xy) - E(z,x)y = 0.
+\]
+Here $zx$ and $xy$ lie in $A_-$, and $y \in A_-$, so both entries of $(zx,y)$ and of $(z,xy)$ lie in $A_-$.
+The same-parity case above gives $E(zx,y) = E(z,xy) = 0$, hence
+\[
+z^2 = E(z,x)y.
+\]
+The cocycle identity at $(x,z,y)$ is
+\[
+xE(z,y) - E(xz,y) + E(x,zy) - E(x,z)y = 0.
+\]
+Both entries of $(z,y)$ and of $(xz,y)$ lie in $A_-$, and both entries of $(x,zy)$ lie in $A_+$. % claim-ok: parity of the arguments in this calculation
+The same-parity case gives $E(z,y) = E(xz,y) = E(x,zy) = 0$, hence $E(x,z)y = 0$.
+Since $A$ is commutative, $E$ is symmetric, so
+\[
+z^2 = E(z,x)y = E(x,z)y = 0.
+\]
+Reducedness gives $z = 0$.
+Since $E$ is bilinear and symmetric and $A = A_+ \oplus A_-$, $E = 0$.
+
+\paragraph{The basis pairs of Proposition 4.4.} % lean: TW.D1_alphader, TW.D1_not_twisted, TW.dd_der, TW.dd_not_alphader
+Let $A = \mathbb{F}_3[\varepsilon]/(\varepsilon^3)$ with basis $1, \varepsilon, \varepsilon^2$, and let $\alpha(\varepsilon) = -\varepsilon$.
+The map $D_1(a + b\varepsilon + c\varepsilon^2) = b\varepsilon + c\varepsilon^2$ satisfies the $\alpha$-derivation rule on all nine basis pairs:
+\[
+\begin{array}{c|c|c}
+(x,y) & D_1(xy) & D_1(x)\alpha(y) + \alpha(x)D_1(y)\\ \hline
+(1,1) & 0 & 0\\
+(1,\varepsilon) & \varepsilon & \varepsilon\\
+(1,\varepsilon^2) & \varepsilon^2 & \varepsilon^2\\
+(\varepsilon,1) & \varepsilon & \varepsilon\\
+(\varepsilon,\varepsilon) & \varepsilon^2 & \varepsilon^2\\
+(\varepsilon,\varepsilon^2) & 0 & 0\\
+(\varepsilon^2,1) & \varepsilon^2 & \varepsilon^2\\
+(\varepsilon^2,\varepsilon) & 0 & 0\\
+(\varepsilon^2,\varepsilon^2) & 0 & 0
+\end{array}
+\]
+In the row $(\varepsilon,\varepsilon)$, the right side is $\varepsilon(-\varepsilon) + (-\varepsilon)\varepsilon = -2\varepsilon^2 = \varepsilon^2$ in $\mathbb{F}_3$.
+The defect of $D_1$ at $(\varepsilon,\varepsilon)$ is
+\[
+\begin{aligned}
+E_{D_1}(\varepsilon,\varepsilon)
+&= D_1(\varepsilon^2) - D_1(\varepsilon)\varepsilon - \varepsilon D_1(\varepsilon)\\
+&= \varepsilon^2 - \varepsilon^2 - \varepsilon^2 = -\varepsilon^2 = 2\varepsilon^2,
+\end{aligned}
+\]
+which lies in $A_+$ and not in $A_-$; by Proposition~\ref{prop:defect}(i), $D_1$ is not in $\BSDer_{\sigma_\alpha}(A)^\alpha$.
+
+The map $d(a + b\varepsilon + c\varepsilon^2) = b\varepsilon + 2c\varepsilon^2$ is a derivation:
+on monomials, $d(\varepsilon^i\varepsilon^j) = d(\varepsilon^{i+j}) = (i+j)\varepsilon^{i+j} = i\varepsilon^i\varepsilon^j + \varepsilon^i j\varepsilon^j = d(\varepsilon^i)\varepsilon^j + \varepsilon^i d(\varepsilon^j)$, and bilinearity extends the identity to $A$.
+It is not an $\alpha$-derivation, since
+\[
+d(\varepsilon^2) - d(\varepsilon)\alpha(\varepsilon) - \alpha(\varepsilon)d(\varepsilon)
+= 2\varepsilon^2 - \varepsilon(-\varepsilon) - (-\varepsilon)\varepsilon
+= 2\varepsilon^2 + \varepsilon^2 + \varepsilon^2 = 4\varepsilon^2 = \varepsilon^2 \neq 0.
+\]
 
 \begin{thebibliography}{9}
 
