@@ -1,8 +1,8 @@
 # Braided-Symmetric Derivations of Algebras
 
 Author: Abderrahim Adrabi, Mohammed V University in Rabat.  
-Current version: **v87**.  
-PDF: [`pdf/braided-sym-deriv-v87.pdf`](pdf/braided-sym-deriv-v87.pdf)
+Current version: **v88**.  
+PDF: [`pdf/braided-sym-deriv-v88.pdf`](pdf/braided-sym-deriv-v88.pdf)
 
 ## The idea of the paper
 
@@ -24,7 +24,7 @@ We study braided-symmetric derivations of an algebra over a field. These are map
   title     = {Braided-Symmetric Derivations of Algebras},
   publisher = {GitHub},
   year      = {2026},
-  version   = {v87},
+  version   = {v88},
   url       = {https://github.com/abderrahim-lectures/braided-sym-deriv}
 }
 ```
@@ -43,6 +43,7 @@ Build the paper with `cd paper && latexmk -pdf braided-sym-deriv.tex`. Build the
 
 One entry per released version, newest first. Each version is also a tag of this repository.
 
+- **v88** (2026-11-28): the four Calculations headings printed as `5.0.0.1` to `5.0.0.4`, because `interact.cls` numbers every level down to paragraph. The paper now sets `secnumdepth` to 1, so only sections carry numbers, and the source titles no longer end in a period, because the class's run-in form appends one. The headings read as bold run-in titles. No statement, proof step, citation or notation changes.
 - **v87** (2026-11-27): the eigenvalue grading used in the proof of Theorem 4.1 is defined and computed in a new Calculations paragraph. For $x \in A_i$ and $y \in A_j$ with $i, j = \pm 1$ it shows $\alpha(xy) = ij\,xy$, hence $A_iA_j \subseteq A_{i+j}$, and $\alpha(Dx) = i\,Dx$ when $D\alpha = \alpha D$. The proof of Theorem 4.1 and the Remark 4.6 computation cite the paragraph.
 - **v86** (2026-11-27): Remark `rem:inner-twisted` now carries the full two-case calculation. For an automorphism it displays `D(x·y) = D(xy)+D(α(yx))` and the right side, subtracts, and gets `E_D(x,y)+α(E_D(y,x))+(Dα−αD)(yx)`; for an anti-automorphism the same steps give `E_D(x,y)+α(E_D(x,y))+(Dα−αD)(xy)`. With `E_D = 0` each reduces to the `Dα−αD` term, and the spanning products finish the proof.
 - **v85** (2026-11-27): refactor of the paper and of the Lean package. The prose sentence on the Jordan defect becomes Remark `rem:jordan-defect` with its calculation, and the abstract states it; the Lean proof is `jordan_iff_defect_sum` in `Defect.lean`.

@@ -1,5 +1,5 @@
 % The change log, from the first release to the present one, is in README.md.
-% Version: v87 (2026-11-27) — the eigenvalue grading is shown and proved in Lean
+% Version: v88 (2026-11-28) — the calculation headings carry no section-like number
 \documentclass[]{interact}
 \usepackage[utf8]{inputenc}
 
@@ -45,7 +45,12 @@
 \newcommand{\BSDer}{\mathrm{BSDer}}
 \newcommand{\ADer}{\mathrm{Der}_\alpha}
 
-\newcommand{\paperversion}{87}
+\newcommand{\paperversion}{88}
+
+% The class numbers every level down to paragraph, which prints the run-in
+% headings of the Calculations appendix as 5.0.0.1 and so on. Only sections
+% carry numbers in this paper.
+\setcounter{secnumdepth}{1}
 
 \begin{document}
 \title{Braided-Symmetric Derivations of Algebras}
@@ -60,7 +65,7 @@
 % under the same version number, so the released asset and the local build stop
 % matching (found 2026-11-14: rebuilding v84 gave "compiled 2026/11/14" against
 % the release's 2026/11/13). Bump this date with the version.
-\newcommand{\releaseDate}{2026/11/27}
+\newcommand{\releaseDate}{2026/11/28}
 \history{Preprint version \paperversion, compiled \releaseDate}
 
 \maketitle
@@ -824,7 +829,7 @@ Thus (i), (ii) and (iii) are equivalent, and a counterexample to the conclusion 
 
 This appendix writes out the computations that the proofs summarize. % claim-ok: factual description of this appendix
 
-\paragraph{The two Jordan forms.} % lean: jordan_of_square
+\paragraph{The two Jordan forms} % lean: jordan_of_square
 Let $D$ satisfy the square identity $D(x^2) = D(x)x + xD(x)$ for all $x$.
 For $x, y \in A$,
 \[
@@ -845,7 +850,7 @@ D(xy) + D(yx) = D(x)y + xD(y) + D(y)x + yD(x),
 that is, $D(x \circ y) = D(x) \circ y + x \circ D(y)$.
 Conversely, setting $y = x$ in the $\circ$ condition gives $2D(x^2) = 2(D(x)x + xD(x))$, and the factor $2$ is cancelled when $2$ is invertible or $A$ is $2$-torsion-free.
 
-\paragraph{The eigenvalue grading.} % lean: alpha_mul_eigen, alpha_D_eigen
+\paragraph{The eigenvalue grading} % lean: alpha_mul_eigen, alpha_D_eigen
 Let $x \in A_i$ and $y \in A_j$.
 Then
 \[
@@ -864,7 +869,7 @@ E(x,y) = D(xy) - D(x)y - xD(y)
 \]
 also lies in $A_{ij}$.
 
-\paragraph{The parity cases of Theorem 4.1.} % lean: defect_same_parity, defect_mixed_parity
+\paragraph{The parity cases of Theorem 4.1} % lean: defect_same_parity, defect_mixed_parity
 Let $E = E_D$, and let $x, y$ lie in the same part $A_s$ with $s = \pm 1$.
 Then $\alpha(x) = sx$ and $\alpha(y) = sy$.
 By the eigenvalue grading above, $xy$, $D(x)y$ and $xD(y)$ lie in $A_+$.
@@ -897,7 +902,7 @@ z^2 = E(z,x)y = E(x,z)y = 0.
 Reducedness gives $z = 0$.
 Since $E$ is bilinear and symmetric and $A = A_+ \oplus A_-$, $E = 0$.
 
-\paragraph{The basis pairs of Proposition 4.4.} % lean: TW.D1_alphader, TW.D1_not_twisted, TW.dd_der, TW.dd_not_alphader
+\paragraph{The basis pairs of Proposition 4.4} % lean: TW.D1_alphader, TW.D1_not_twisted, TW.dd_der, TW.dd_not_alphader
 Let $A = \mathbb{F}_3[\varepsilon]/(\varepsilon^3)$ with basis $1, \varepsilon, \varepsilon^2$, and let $\alpha(\varepsilon) = -\varepsilon$.
 The map $D_1(a + b\varepsilon + c\varepsilon^2) = b\varepsilon + c\varepsilon^2$ satisfies the $\alpha$-derivation rule on all nine basis pairs:
 \[
